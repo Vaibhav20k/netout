@@ -7,7 +7,7 @@ A settlement is one net bank credit. Its amount is the sum over payments of (amo
 ## Pipeline
 
 1. `sim/generate.py` builds a clean ledger: payments, refunds, disputes, reversals, grouped into settlements by the T+N rule. Every settlement's net equals the sum of its entities (a test checks this).
-2. `inject/inject.py` corrupts the ledger into two views, `recon_rows` and `bank_lines`, and returns the hidden truth. The schema was frozen in commit 35cfac0. The injector's random stream is `seed * 7919 + 31337`.
+2. `inject/inject.py` corrupts the ledger into two views, `recon_rows` and `bank_lines`, and returns the hidden truth. The schema was frozen in commit 955a391. The injector's random stream is `seed * 7919 + 31337`.
 3. `match/matcher.py` reads only the two views and returns, per bank line, a set of row ids.
 4. `eval/metrics.py` scores the prediction.
 
@@ -32,19 +32,19 @@ The baseline predicts, for each bank line, every payment captured exactly two bu
 
 This section is the reason the numbers should be read carefully.
 
-Commit 35cfac0 froze the injector schema and matcher v0 before any held-out data existed. The plan was to test generalisation with corruption classes the matcher's author had not seen. Each held-out set was written by a separate AI agent that read only the schema document and the injector, never the matcher. The pre-set bar was at least 80% recall at at least 99% precision.
+Commit 955a391 froze the injector schema and matcher v0 before any held-out data existed. The plan was to test generalisation with corruption classes the matcher's author had not seen. Each held-out set was written by a separate AI agent that read only the schema document and the injector, never the matcher. The pre-set bar was at least 80% recall at at least 99% precision.
 
 | Step | Commit | What happened |
 |---|---|---|
-| Set 1 written | 54879f9 | Classes: split_partial_credit, merged_consecutive, bank_flat_charge, garbled_utr. |
-| First look, matcher v0 | 54879f9 | Default profile: recall 0.654, precision 0.883. Failed the bar. Weakest classes: split_partial_credit (recall 0.32, precision 0.44), merged_consecutive (0.38), garbled_utr (0.43). |
-| Matcher changed to v1 | 9f30529 | Added fuzzy UTR, partial credit, merged groups, bank-charge budget, abstain rule. Made after seeing the set 1 failures, so set 1 is no longer held out. Re-run on set 1 with v1: recall 0.753, precision 0.956. |
-| Set 2 written | 9f30529 | Classes: misposted_utr, refund_rounded_view, misfiled_next_settlement, instant_settlement. Same process. |
-| First look, matcher v1 | 74abcbc (results recorded) | Default: recall 0.798, precision 0.964. Failed the bar, and recall was below the naive baseline's 0.924 (baseline precision 0.867). Weakest: misfiled_next_settlement (recall 0.02), misposted_utr (0.37). |
-| Matcher changed to v2 | 5cdb848 | Stopped trusting a UTR whose group does not add up, added small-partial-credit removal and single-row transplant. Made after seeing set 2, so set 2 is no longer held out. Re-run on set 2: recall 0.867, precision 0.992 (kept in `results/firstlook/` under the name `..._contaminated`). |
-| Set 3 written | 04bdb2d | Classes: late_night_capture_shift, duplicate_refund_row, bank_tds_percent, neft_cutoff_batching. Matcher v2 was frozen at 5cdb848 first; the set 3 file and its result were committed together in 04bdb2d. |
-| Single run, matcher v2 | 04bdb2d | Default: recall 0.865, precision 0.998. Hard: 0.871 / 0.998. Baseline: 0.778 / 0.830 and 0.741 / 0.812. |
-| Matcher changed to v2.1 | fffbaa0 | QA audit fix, described below. Made without looking at any held-out failure. Set 3 on seed 3001 is unchanged. |
+| Set 1 written | abbc878 | Classes: split_partial_credit, merged_consecutive, bank_flat_charge, garbled_utr. |
+| First look, matcher v0 | abbc878 | Default profile: recall 0.654, precision 0.883. Failed the bar. Weakest classes: split_partial_credit (recall 0.32, precision 0.44), merged_consecutive (0.38), garbled_utr (0.43). |
+| Matcher changed to v1 | 57db280 | Added fuzzy UTR, partial credit, merged groups, bank-charge budget, abstain rule. Made after seeing the set 1 failures, so set 1 is no longer held out. Re-run on set 1 with v1: recall 0.753, precision 0.956. |
+| Set 2 written | 57db280 | Classes: misposted_utr, refund_rounded_view, misfiled_next_settlement, instant_settlement. Same process. |
+| First look, matcher v1 | 4e096a7 (results recorded) | Default: recall 0.798, precision 0.964. Failed the bar, and recall was below the naive baseline's 0.924 (baseline precision 0.867). Weakest: misfiled_next_settlement (recall 0.02), misposted_utr (0.37). |
+| Matcher changed to v2 | 8e2249f | Stopped trusting a UTR whose group does not add up, added small-partial-credit removal and single-row transplant. Made after seeing set 2, so set 2 is no longer held out. Re-run on set 2: recall 0.867, precision 0.992 (kept in `results/firstlook/` under the name `..._contaminated`). |
+| Set 3 written | 25efdf7 | Classes: late_night_capture_shift, duplicate_refund_row, bank_tds_percent, neft_cutoff_batching. Matcher v2 was frozen at 8e2249f first; the set 3 file and its result were committed together in 25efdf7. |
+| Single run, matcher v2 | 25efdf7 | Default: recall 0.865, precision 0.998. Hard: 0.871 / 0.998. Baseline: 0.778 / 0.830 and 0.741 / 0.812. |
+| Matcher changed to v2.1 | 3f2197e | QA audit fix, described below. Made without looking at any held-out failure. Set 3 on seed 3001 is unchanged. |
 
 ### Matcher v2.1
 
@@ -54,11 +54,11 @@ v2.1 orders lines by (date, amount, narration, utr) only (`_obs_key` in `match/m
 
 The held-out 3 headline did not move on seed 3001 (default 0.8654 / 0.9984, hard 0.8707 / 0.9984). The own set on the hard profile fell from 0.9897 / 0.9975 to 0.9852 / 0.993. Set 1, no longer held out, is now 0.7587 / 0.963 (default) and 0.7577 / 0.9631 (hard). Set 2 is unchanged. Across five more draws of set 3 (seeds 11 to 15), default recall averages 0.8748 (0.8617 to 0.8854) and precision 0.9966 (0.992 to 0.9986). Hard recall averages 0.8718 (0.8599 to 0.8849) and precision 0.9972 (0.9921 to 0.9988). Precision no longer falls below 0.99 on any draw. The pre-audit minimum was 0.989, kept in `results/firstlook/seeds_matcher_v2.json`.
 
-The v2.1 code differs from the v2 code frozen at 5cdb848 only in the ordering key and the ids. Set 3 is still the only clean generalisation number.
+The v2.1 code differs from the v2 code frozen at 8e2249f only in the ordering key and the ids. Set 3 is still the only clean generalisation number.
 
 ### Limits of the freeze claim
 
-Commits 5cdb848 (matcher v2) and 04bdb2d (the set 3 file and its first run) are about two minutes apart in the git history. The claim that a separate agent wrote the set 3 classes without reading the matcher rests on process and on that agent's report. Nothing in the repository can confirm it. The freeze at 5cdb848 shows only that the matcher code did not change between those two commits.
+Commits 8e2249f (matcher v2) and 25efdf7 (the set 3 file and its first run) are about two minutes apart in the git history. The claim that a separate agent wrote the set 3 classes without reading the matcher rests on process and on that agent's report. Nothing in the repository can confirm it. The freeze at 8e2249f shows only that the matcher code did not change between those two commits.
 
 ### Set 3 caveats
 
@@ -110,4 +110,4 @@ python -m eval.seeds 20000
 
 `NETOUT_RESULTS=<folder>` redirects the output of `run_all`, `eval.seeds`, `eval.explain_eval` and `eval.make_summary`. When no LLM call answers, `eval.explain_eval` writes `results/explain_no_llm.json`, so it never overwrites the committed `results/explain.json`.
 
-The own set uses seed 1. Held-out sets 1, 2 and 3 use seeds 1001, 2001 and 3001. To reproduce a first-look file, check out the commit that produced it (`git checkout 35cfac0` for v0) and run `python -m eval.run_all 20000 1`. The current `run_all` writes only the final-state files, not the `firstlook/` ones.
+The own set uses seed 1. Held-out sets 1, 2 and 3 use seeds 1001, 2001 and 3001. To reproduce a first-look file, check out the commit that produced it (`git checkout 955a391` for v0) and run `python -m eval.run_all 20000 1`. The current `run_all` writes only the final-state files, not the `firstlook/` ones.

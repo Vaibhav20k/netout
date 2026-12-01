@@ -33,7 +33,7 @@ Payments settle T+2 business days after capture. Refunds, disputes and reversals
 `bank_lines` fields: line_id, date, amount, narration, utr. The matcher uses `line_id` only as the key of its output. It processes lines in the order of `_obs_key` (date, amount, narration, utr), because line ids encode the hidden settlement order. Adjustment row ids are an opaque hash for the same reason.
 `truth[line_id]` holds the entity ids, the injected class names, and the ids dropped from the view. The matcher never receives it; a test checks that no truth column leaks into either view, and `tests/test_invariance.py` checks that relabelling line ids and shuffling the input change nothing and that no view id embeds a settlement id.
 
-The schema is frozen in `inject/schema.json` and `inject/SCHEMA.md` (commit 35cfac0). A class is a function `fn(ctx, rng, params)` that mutates the context in place. It must call `ctx["tag"]` when it changes a settlement and must keep truth consistent, except where the corruption itself breaks the sum (and then the docstring says so). Held-out classes are registered through `extra_classes`.
+The schema is frozen in `inject/schema.json` and `inject/SCHEMA.md` (commit 955a391). A class is a function `fn(ctx, rng, params)` that mutates the context in place. It must call `ctx["tag"]` when it changes a settlement and must keep truth consistent, except where the corruption itself breaks the sum (and then the docstring says so). Held-out classes are registered through `extra_classes`.
 
 ## Matcher
 
