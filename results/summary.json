@@ -30,7 +30,7 @@
   },
   "n_payments": 60000,
   "rules": {
-   "micro_precision": 0.9686,
+   "micro_precision": 0.9655,
    "micro_recall": 0.9739,
    "per_label": {
     "date_shift": {
@@ -50,7 +50,7 @@
     },
     "missing_row": {
      "fn": 11,
-     "fp": 26,
+     "fp": 29,
      "tp": 62
     },
     "missing_settlement_id": {
@@ -65,7 +65,7 @@
     },
     "paise_drift": {
      "fn": 7,
-     "fp": 8,
+     "fp": 9,
      "tp": 81
     }
    }
@@ -82,8 +82,8 @@
    "by_class": {
     "bank_flat_charge": {
      "lines": 59,
-     "precision": 0.9665,
-     "recall": 0.9358
+     "precision": 0.9791,
+     "recall": 0.9637
     },
     "clean": {
      "lines": 43,
@@ -92,8 +92,8 @@
     },
     "date_shift": {
      "lines": 66,
-     "precision": 0.9055,
-     "recall": 0.6969
+     "precision": 0.9244,
+     "recall": 0.7078
     },
     "duplicate_bank_line": {
      "lines": 16,
@@ -112,8 +112,8 @@
     },
     "merged_consecutive": {
      "lines": 59,
-     "precision": 0.9883,
-     "recall": 0.697
+     "precision": 0.9995,
+     "recall": 0.7028
     },
     "missing_row": {
      "lines": 14,
@@ -122,8 +122,8 @@
     },
     "missing_settlement_id": {
      "lines": 150,
-     "precision": 0.8862,
-     "recall": 0.6329
+     "precision": 0.909,
+     "recall": 0.6493
     },
     "missing_utr": {
      "lines": 39,
@@ -137,7 +137,7 @@
     },
     "split_partial_credit": {
      "lines": 114,
-     "precision": 0.4138,
+     "precision": 0.4324,
      "recall": 0.1051
     }
    },
@@ -148,19 +148,19 @@
     "L1-utr": 146,
     "L1-utr-merge": 19,
     "L1-utr-part": 1,
-    "L3": 52,
+    "L3": 51,
     "L3-merge": 8,
-    "L3-partial": 46,
+    "L3-partial": 47,
     "abstain-partial": 40,
     "none": 69
    },
    "matcher": {
-    "entity_precision": 0.9556,
-    "entity_recall": 0.7527,
+    "entity_precision": 0.963,
+    "entity_recall": 0.7587,
     "lines": 394,
-    "lines_exact": 0.5736
+    "lines_exact": 0.5787
    },
-   "matcher_seconds": 15.18,
+   "matcher_seconds": 25.47,
    "n_payments": 20000,
    "n_settlements": 396,
    "profile": "default"
@@ -174,8 +174,8 @@
    "by_class": {
     "bank_flat_charge": {
      "lines": 60,
-     "precision": 0.9972,
-     "recall": 0.9893
+     "precision": 0.9812,
+     "recall": 0.9749
     },
     "clean": {
      "lines": 48,
@@ -184,8 +184,8 @@
     },
     "date_shift": {
      "lines": 72,
-     "precision": 0.9815,
-     "recall": 0.7804
+     "precision": 0.9465,
+     "recall": 0.7523
     },
     "duplicate_bank_line": {
      "lines": 16,
@@ -214,13 +214,13 @@
     },
     "missing_settlement_id": {
      "lines": 155,
-     "precision": 0.9216,
-     "recall": 0.6493
+     "precision": 0.9013,
+     "recall": 0.635
     },
     "missing_utr": {
      "lines": 33,
-     "precision": 0.9588,
-     "recall": 0.7154
+     "precision": 0.9178,
+     "recall": 0.6874
     },
     "paise_drift": {
      "lines": 15,
@@ -239,19 +239,19 @@
     "L1-sum": 7,
     "L1-utr": 145,
     "L1-utr-merge": 28,
-    "L3": 28,
+    "L3": 29,
     "L3-merge": 3,
-    "L3-partial": 78,
+    "L3-partial": 77,
     "abstain-partial": 47,
     "none": 63
    },
    "matcher": {
-    "entity_precision": 0.9696,
-    "entity_recall": 0.7628,
+    "entity_precision": 0.9631,
+    "entity_recall": 0.7577,
     "lines": 402,
     "lines_exact": 0.4801
    },
-   "matcher_seconds": 16.11,
+   "matcher_seconds": 26.2,
    "n_payments": 20000,
    "n_settlements": 407,
    "profile": "hard"
@@ -517,7 +517,7 @@
     "lines": 448,
     "lines_exact": 0.7835
    },
-   "matcher_seconds": 0.57,
+   "matcher_seconds": 0.89,
    "n_payments": 20000,
    "n_settlements": 400,
    "profile": "default"
@@ -608,7 +608,7 @@
     "lines": 449,
     "lines_exact": 0.7862
    },
-   "matcher_seconds": 0.65,
+   "matcher_seconds": 1.11,
    "n_payments": 20000,
    "n_settlements": 401,
    "profile": "hard"
@@ -877,7 +877,7 @@
     "lines": 396,
     "lines_exact": 0.7854
    },
-   "matcher_seconds": 0.38,
+   "matcher_seconds": 0.66,
    "n_payments": 20000,
    "n_settlements": 396,
    "profile": "default"
@@ -965,7 +965,7 @@
     "lines": 403,
     "lines_exact": 0.7717
    },
-   "matcher_seconds": 0.42,
+   "matcher_seconds": 0.79,
    "n_payments": 20000,
    "n_settlements": 403,
    "profile": "hard"
@@ -1034,7 +1034,7 @@
     "lines": 399,
     "lines_exact": 0.9724
    },
-   "matcher_seconds": 3.36,
+   "matcher_seconds": 2.52,
    "n_payments": 20000,
    "n_settlements": 399,
    "profile": "default"
@@ -1053,8 +1053,8 @@
     },
     "date_shift": {
      "lines": 49,
-     "precision": 0.9989,
-     "recall": 0.9958
+     "precision": 0.9797,
+     "recall": 0.9782
     },
     "duplicate_bank_line": {
      "lines": 21,
@@ -1064,7 +1064,7 @@
     "fee_gst_bundled": {
      "lines": 54,
      "precision": 0.9966,
-     "recall": 0.9909
+     "recall": 0.9906
     },
     "missing_row": {
      "lines": 14,
@@ -1073,36 +1073,36 @@
     },
     "missing_settlement_id": {
      "lines": 124,
-     "precision": 0.9921,
-     "recall": 0.9762
+     "precision": 0.9777,
+     "recall": 0.9619
     },
     "missing_utr": {
      "lines": 94,
-     "precision": 0.9958,
-     "recall": 0.9805
+     "precision": 0.9857,
+     "recall": 0.9714
     },
     "paise_drift": {
      "lines": 29,
-     "precision": 1.0,
-     "recall": 0.9959
+     "precision": 0.9687,
+     "recall": 0.9622
     }
    },
    "layers": {
     "L1-sum": 61,
     "L1-utr": 216,
     "L2": 1,
-    "L3": 50,
+    "L3": 48,
     "L3-merge": 1,
-    "L3-partial": 72,
+    "L3-partial": 74,
     "none": 1
    },
    "matcher": {
-    "entity_precision": 0.9975,
-    "entity_recall": 0.9897,
+    "entity_precision": 0.993,
+    "entity_recall": 0.9852,
     "lines": 402,
-    "lines_exact": 0.8035
+    "lines_exact": 0.7985
    },
-   "matcher_seconds": 5.97,
+   "matcher_seconds": 8.83,
    "n_payments": 20000,
    "n_settlements": 402,
    "profile": "hard"
@@ -1159,7 +1159,7 @@
    {
     "amount": 8872,
     "created_at": "2026-05-25",
-    "entity_id": "adj_setl_0031000015",
+    "entity_id": "adj_40a746b282fb",
     "fee": null,
     "tax": null,
     "type": "adjustment"

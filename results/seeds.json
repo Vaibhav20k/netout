@@ -13,12 +13,12 @@
    },
    "matcher_precision": {
     "max": 0.9986,
-    "mean": 0.996,
-    "min": 0.989
+    "mean": 0.9966,
+    "min": 0.992
    },
    "matcher_recall": {
-    "max": 0.8837,
-    "mean": 0.8743,
+    "max": 0.8854,
+    "mean": 0.8748,
     "min": 0.8617
    }
   },
@@ -34,13 +34,13 @@
     "min": 0.7213
    },
    "matcher_precision": {
-    "max": 0.9985,
+    "max": 0.9988,
     "mean": 0.9972,
-    "min": 0.9951
+    "min": 0.9921
    },
    "matcher_recall": {
     "max": 0.8849,
-    "mean": 0.8719,
+    "mean": 0.8718,
     "min": 0.8599
    }
   }
@@ -60,12 +60,12 @@
    },
    "matcher_precision": {
     "max": 0.9999,
-    "mean": 0.9977,
-    "min": 0.9949
+    "mean": 0.998,
+    "min": 0.9961
    },
    "matcher_recall": {
     "max": 0.9965,
-    "mean": 0.9842,
+    "mean": 0.9845,
     "min": 0.9753
    }
   },
@@ -81,14 +81,14 @@
     "min": 0.7554
    },
    "matcher_precision": {
-    "max": 0.9977,
-    "mean": 0.993,
+    "max": 0.9966,
+    "mean": 0.9949,
     "min": 0.9906
    },
    "matcher_recall": {
-    "max": 0.9769,
-    "mean": 0.9732,
-    "min": 0.9688
+    "max": 0.9806,
+    "mean": 0.975,
+    "min": 0.9716
    }
   }
  }

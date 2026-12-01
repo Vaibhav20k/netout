@@ -9,6 +9,7 @@ Truth (matcher never reads it):
 The class list, probabilities and seed offsets live in inject/schema.json and are frozen.
 Held-out classes are plugged in through `extra_classes` and never seen by the matcher author.
 """
+import hashlib
 import json
 import os
 import random
@@ -69,7 +70,7 @@ def cls_fee_gst_bundled(ctx, rng, p):
                     r["fee"] = None
                     r["tax"] = None
             if total:
-                adj = {"entity_id": f"adj_{s.id}", "type": "adjustment", "created_at": s.settled_on,
+                adj = {"entity_id": "adj_" + hashlib.sha1(s.id.encode()).hexdigest()[:12], "type": "adjustment", "created_at": s.settled_on,
                        "amount": total, "fee": None, "tax": None, "settlement_id": rows[0]["settlement_id"],
                        "settlement_utr": rows[0]["settlement_utr"], "settled_at": rows[0]["settled_at"],
                        "payment_id": "", "net": None}

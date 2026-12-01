@@ -17,7 +17,7 @@ from match import matcher
 from explain.rules import diagnose, LABELS
 from explain import llm
 
-RESULTS = os.path.join(os.path.dirname(__file__), "..", "results")
+RESULTS = os.environ.get("NETOUT_RESULTS") or os.path.join(os.path.dirname(__file__), "..", "results")
 
 
 def main():
@@ -82,7 +82,10 @@ def main():
                     "LLM no better than the sign rule" if llm_ok <= rules_ok * llm_n / max(1, len(cases)) else "LLM adds value"),
         "samples": samples}
     os.makedirs(RESULTS, exist_ok=True)
-    json.dump(out, open(os.path.join(RESULTS, "explain.json"), "w", encoding="utf-8"), indent=1, sort_keys=True)
+    # A run without LLM answers must not overwrite a committed result that has them.
+    fname = "explain.json" if llm_n > 0 else "explain_no_llm.json"
+    json.dump(out, open(os.path.join(RESULTS, fname), "w", encoding="utf-8"), indent=1, sort_keys=True)
+    print("wrote", fname)
     print(json.dumps({k: out[k] for k in ("rules", "missing_row_type")}, indent=1)[:2500])
 
 

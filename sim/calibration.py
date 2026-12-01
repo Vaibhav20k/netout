@@ -10,11 +10,12 @@ Nothing here comes from private Razorpay data.
 # Payment method mix (share of payments). ASSUMED: typical Indian merchant skew toward UPI.
 METHOD_MIX = {"upi": 0.68, "card": 0.20, "netbanking": 0.07, "wallet": 0.05}
 
-# MDR (fee) as a fraction of the payment amount. ASSUMED until checked against
-# Razorpay's public pricing page (see research/F-d0-facts.md for what was verified).
-MDR = {"upi": 0.02, "card": 0.02, "netbanking": 0.02, "wallet": 0.02}  # Razorpay pricing page lists a flat 2% domestic fee (research/F-d0-facts.md)
+# MDR (fee) as a fraction of the payment amount. PUBLIC-ish: Razorpay's pricing page lists a flat 2% domestic
+# fee (docs/razorpay-doc-notes.md; read via a summarising tool, re-check the live page). Applying it to UPI too is
+# an ASSUMPTION: real UPI pricing may differ.
+MDR = {"upi": 0.02, "card": 0.02, "netbanking": 0.02, "wallet": 0.02}  # Razorpay pricing page lists a flat 2% domestic fee (docs/razorpay-doc-notes.md)
 
-# GST on fees. PUBLIC: GST on payment-gateway fees is 18%.
+# GST on fees. PUBLIC: 18% GST on payment-gateway fees (Razorpay pricing page; see docs/razorpay-doc-notes.md).
 GST_ON_FEE = 0.18
 
 # Payment amount in rupees: lognormal. ASSUMED (median ~Rs 700, long tail).
@@ -24,10 +25,10 @@ AMOUNT_MIN_PAISE = 1_000        # Rs 10
 AMOUNT_MAX_PAISE = 5_000_000    # Rs 50,000
 
 # Settlement lag in business days after capture. ASSUMED T+2 (Razorpay default cycle is
-# documented as T+2 business days; confirm wording in research/F-d0-facts.md).
+# documented as T+2 business days; confirm wording in docs/razorpay-doc-notes.md).
 PAYMENT_LAG_BD = 2
-REFUND_LAG_BD = 1
-DISPUTE_LAG_BD = 1
+REFUND_LAG_BD = 1       # ASSUMED (not documented publicly)
+DISPUTE_LAG_BD = 1      # ASSUMED (not documented publicly)
 
 # Event rates. ASSUMED.
 REFUND_RATE = 0.03              # share of payments refunded
@@ -49,7 +50,7 @@ HOLIDAYS = {"2026-01-26", "2026-03-04", "2026-04-03", "2026-08-15", "2026-10-02"
 # ASSUMED catalog; `catalog_share` of payments draw from it (0 in the default profile).
 PRICE_CATALOG_PAISE = [14900, 19900, 29900, 49900, 49900, 99900, 99900, 149900, 199900, 299900]
 
-# Difficulty profiles override the rates above. "default" is the mild world, "hard" is the stress test.
+# Difficulty profiles (all rates ASSUMED) override the rates above. "default" is the mild world, "hard" is the stress test.
 PROFILES = {
     "default": {"catalog_share": 0.0, "hold_rate": HOLD_RATE, "refund_rate": REFUND_RATE, "dispute_rate": DISPUTE_RATE},
     "hard": {"catalog_share": 0.6, "hold_rate": 0.03, "refund_rate": 0.06, "dispute_rate": 0.01},

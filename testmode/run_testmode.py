@@ -4,7 +4,7 @@ Usage:  python -m testmode.run_testmode [YYYY-MM-DD]
 Needs RAZORPAY_KEY_ID and RAZORPAY_KEY_SECRET in the environment or a local .env (git-ignored).
 Safety: refuses any key that does not start with rzp_test_. Reads only (GET); creates and changes nothing.
 
-Honest limits (research/F-d0-facts.md): the docs do not say whether test mode produces settlements. If it returns
+Honest limits (docs/razorpay-doc-notes.md): the docs do not say whether test mode produces settlements. If it returns
 none, this script says so and exits 0; it never fabricates rows. When rows exist, the 'bank' side is built from the
 settlement objects themselves (utr, amount, date), so this checks Razorpay-vs-Razorpay consistency, not a bank.
 """

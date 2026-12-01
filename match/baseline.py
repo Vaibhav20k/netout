@@ -6,7 +6,7 @@ Refunds, disputes, reversals and held payments are ignored. This is what a sprea
 from datetime import date
 
 from sim.generate import add_business_days, is_business_day
-from match.matcher import net
+from match.matcher import net, _obs_key
 
 
 def match(recon_rows, bank_lines):
@@ -16,7 +16,7 @@ def match(recon_rows, bank_lines):
             by_event.setdefault(r["created_at"], []).append(r)
     out = {}
     seen = set()
-    for L in sorted(bank_lines, key=lambda x: (x["date"], x["line_id"])):
+    for L in sorted(bank_lines, key=_obs_key):
         key = (L["amount"], L["date"], L["narration"])
         if key in seen:
             out[L["line_id"]] = {"entities": [], "layer": "dup", "partial": False}

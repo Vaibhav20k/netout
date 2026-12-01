@@ -29,7 +29,7 @@
  },
  "n_payments": 60000,
  "rules": {
-  "micro_precision": 0.9686,
+  "micro_precision": 0.9655,
   "micro_recall": 0.9739,
   "per_label": {
    "date_shift": {
@@ -49,7 +49,7 @@
    },
    "missing_row": {
     "fn": 11,
-    "fp": 26,
+    "fp": 29,
     "tp": 62
    },
    "missing_settlement_id": {
@@ -64,7 +64,7 @@
    },
    "paise_drift": {
     "fn": 7,
-    "fp": 8,
+    "fp": 9,
     "tp": 81
    }
   }

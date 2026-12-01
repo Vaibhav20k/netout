@@ -41,7 +41,7 @@ class Settlement:
 
 
 def is_business_day(d: date) -> bool:
-    """Razorpay docs (research/F-d0-facts.md): Sundays, 2nd/4th Saturdays and bank holidays roll forward."""
+    """Razorpay docs (docs/razorpay-doc-notes.md): Sundays, 2nd/4th Saturdays and bank holidays roll forward."""
     if d.weekday() == 6 or d.isoformat() in C.HOLIDAYS:
         return False
     if d.weekday() == 5 and ((d.day - 1) // 7) in (1, 3):

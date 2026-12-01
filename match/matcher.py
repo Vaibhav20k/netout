@@ -23,6 +23,12 @@ MAX_SHIFT_DAYS = 3
 _OCR = str.maketrans("OIBSZ", "01852")
 
 
+def _obs_key(line):
+    """Processing order from OBSERVABLE fields only. (v0-v2 broke same-date ties by line_id, which encodes the
+    hidden settlement id and therefore the generation order; removed in v2.1 after the leak audit.)"""
+    return (line["date"], line["amount"], line["narration"], line["utr"] or "")
+
+
 def net(r):
     k = r["type"]
     if k == "payment":
@@ -118,7 +124,7 @@ def match(recon_rows, bank_lines):
     used = set()
     result = {}
 
-    lines = sorted(bank_lines, key=lambda x: (x["date"], x["line_id"]))
+    lines = sorted(bank_lines, key=_obs_key)
     seen = {}
     todo = []
     for L in lines:

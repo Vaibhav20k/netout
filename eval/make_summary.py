@@ -3,7 +3,7 @@ import json
 import os
 
 ROOT = os.path.join(os.path.dirname(__file__), "..")
-R = os.path.join(ROOT, "results")
+R = os.environ.get("NETOUT_RESULTS") or os.path.join(ROOT, "results")
 
 
 def load(name):
