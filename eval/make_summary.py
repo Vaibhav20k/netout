@@ -32,6 +32,7 @@ s = {
     "heldout2_firstlook_v1": {"default": first("heldout2_default_matcher_v1.json"), "hard": first("heldout2_hard_matcher_v1.json")},
     "heldout2_final": {"default": brief(load("heldout2_default.json")), "hard": brief(load("heldout2_hard.json"))},
     "heldout3_clean_v2": {"default": brief(load("heldout3_default.json")), "hard": brief(load("heldout3_hard.json"))},
+    "heldout4_human_v21": {"default": brief(load("heldout4_default.json")), "hard": brief(load("heldout4_hard.json"))},
     "explain": load("explain.json"),
 }
 import sys
