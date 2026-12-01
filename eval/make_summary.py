@@ -74,3 +74,30 @@ json.dump(s, open(os.path.join(R, "summary.json"), "w", encoding="utf-8"), inden
 os.makedirs(os.path.join(ROOT, "demo"), exist_ok=True)
 open(os.path.join(ROOT, "demo", "data.js"), "w", encoding="utf-8").write("window.NETOUT = " + json.dumps(s, sort_keys=True) + ";\n")
 print("wrote results/summary.json and demo/data.js")
+
+
+# ---- static, no-script fallback table inside demo/index.html (between the STATIC markers)
+def _static_table():
+    rows = [("Own set (classes we wrote)", "own"), ("Held-out 1, first look (matcher v0)", "heldout1_firstlook_v0"),
+            ("Held-out 2, first look (matcher v1)", "heldout2_firstlook_v1"), ("Held-out 3, clean run (matcher v2.1)", "heldout3_clean_v2"),
+            ("Held-out 4, written by a friend (matcher v2.1)", "heldout4_human_v21")]
+    out = ['<table><caption>Entity recall and precision, default profile, 20,000 synthetic payments. Bar: 80% recall at 99% precision.</caption>',
+           '<thead><tr><th scope="col">Set</th><th scope="col">Matcher recall</th><th scope="col">Matcher precision</th><th scope="col">Naive baseline recall</th><th scope="col">Naive baseline precision</th></tr></thead><tbody>']
+    for label, key in rows:
+        d = (s.get(key) or {}).get("default")
+        if not d:
+            continue
+        m, b = d["matcher"], d["baseline"]
+        out.append("<tr><th scope=\"row\">%s</th><td>%.1f%%</td><td>%.1f%%</td><td>%.1f%%</td><td>%.1f%%</td></tr>" % (
+            label, m["entity_recall"] * 100, m["entity_precision"] * 100, b["entity_recall"] * 100, b["entity_precision"] * 100))
+    out.append("</tbody></table><p>All data is synthetic. The sets before held-out 3 and 4 are shown as first looks because the matcher was changed after seeing them.</p>")
+    return "".join(out)
+
+
+_p = os.path.join(ROOT, "demo", "index.html")
+_t = open(_p, encoding="utf-8").read()
+if "<!--STATIC-START-->" in _t:
+    _a = _t.index("<!--STATIC-START-->") + len("<!--STATIC-START-->")
+    _b = _t.index("<!--STATIC-END-->")
+    open(_p, "w", encoding="utf-8").write(_t[:_a] + _static_table() + _t[_b:])
+    print("updated static fallback in demo/index.html")

@@ -4,7 +4,7 @@ The most useful contribution is a new corruption class that makes the matcher fa
 
 ## Add a held-out class
 
-1. Read `inject/SCHEMA.md` and `inject/inject.py`. Do not read `match/matcher.py` before writing the class. The point is to test the matcher on faults its author did not design for.
+1. Read `inject/SCHEMA.md` and `inject/inject.py`. Say in the pull request who wrote the classes and what they had read; that claim is process trust, and the repo records it as such. Do not read `match/matcher.py` before writing the class. The point is to test the matcher on faults its author did not design for.
 2. Write a module under `inject/heldout/` that exports a dict of classes and a dict of parameters, as `classes_heldout3.py` does (`HELDOUT3_CLASSES`, `HELDOUT3_PARAMS`).
 3. Each class is `fn(ctx, rng, params)` and mutates `ctx` in place. Call `ctx["tag"](settlement_id, class_name)` whenever you change a settlement. Keep truth consistent: every bank line's truth entities must sum to its amount, unless the corruption itself breaks that. In that case say so in the docstring.
 4. Describe the real-world fault in the docstring: what happens, which settlements are eligible, what the truth is.

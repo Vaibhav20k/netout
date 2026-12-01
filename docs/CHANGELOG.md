@@ -2,6 +2,17 @@
 
 The matcher changed twice after it failed on held-out data. Entries say what was known when each change was made.
 
+## ad9d821: held-out set 4, written by a human
+
+The project owner's friend sent nine corruption classes as `heldout.zip` (sha256 f566d4db3cb5a023468e75df011b8c73238f7bf4bfd5f150e410b9f209af61aa), claimed to be written without seeing the matcher. That is unverified. The class file is byte-identical to the zip's `classes.py` (sha256 6de8a3679ff953748cea7c223a114aed16ffd30b1c0e87a7a52cca911f07ac91). The friend's README is `inject/heldout/HELDOUT4_README.md`. The friend's `selftest.py` and `__init__.py` were not added.
+
+* New `eval/run_heldout4.py`: one-shot run (seed 4001, 20,000 payments) that refuses to overwrite `results/heldout4_default.json`.
+* Matcher v2.1, simulator and injector unchanged since 3f2197e. No matcher change followed the run.
+* Default: recall 0.872, precision 0.9977. Baseline 0.8639 / 0.83. Hard: recall 0.8565, precision 0.9958. Baseline 0.8143 / 0.7587.
+* The bar (80% recall at 99% precision) is met. The recall edge over the baseline is small on default (0.8 points) and the precision edge is large.
+* Weakest classes, default recall: tds_194o_withheld 0.0, partial_hold_release 0.168, settlement_reinitiated 0.168, debit_carry_forward 0.546, bank_value_date_lag 0.721.
+* `docs/AGENT_PREREG.md` (commit 07996f3) pre-registers an investigator-agent experiment. It has no results yet.
+
 ## 3f2197e: matcher v2.1 after a QA audit
 
 An independent QA agent audited the code for inputs the matcher should not have. It found that v0 to v2 broke same-date ties between bank lines by `line_id`, and `line_id` encodes the hidden settlement id, so it encodes generation order. This does not leak truth labels, but a real reconciler would not have that ordering. Adjustment row ids were also `adj_<settlement_id>`.
@@ -26,7 +37,7 @@ The fix was made without looking at any held-out failure. Everything was re-run.
 | Held-out 3, five draws, default | precision mean 0.996, min 0.989 | recall mean 0.8748, precision mean 0.9966, min 0.992 |
 | Rule diagnosis, micro precision | 0.969 | 0.966 (recall 0.974) |
 
-The held-out 3 headline did not move on the stated seed, and set 3 remains the only clean generalisation number. The v2.1 code differs from the v2 code frozen at 8e2249f only in the ordering key and the adjustment ids. Pre-audit v2 results are kept in `results/firstlook/` (`heldout3_*_matcher_v2_clean.json`, `seeds_matcher_v2.json`, `explain_matcher_v2.json`). LLM numbers are unchanged (29 answered, 20 correct, rules 39 of 40).
+The held-out 3 headline did not move on the stated seed, and set 3 was then the only clean generalisation number. The v2.1 code differs from the v2 code frozen at 8e2249f only in the ordering key and the adjustment ids. Pre-audit v2 results are kept in `results/firstlook/` (`heldout3_*_matcher_v2_clean.json`, `seeds_matcher_v2.json`, `explain_matcher_v2.json`). LLM numbers are unchanged (29 answered, 20 correct, rules 39 of 40).
 
 ## 25efdf7: clean run on held-out set 3
 

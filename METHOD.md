@@ -32,7 +32,7 @@ The baseline predicts, for each bank line, every payment captured exactly two bu
 
 This section is the reason the numbers should be read carefully.
 
-Commit 955a391 froze the injector schema and matcher v0 before any held-out data existed. The plan was to test generalisation with corruption classes the matcher's author had not seen. Each held-out set was written by a separate AI agent that read only the schema document and the injector, never the matcher. The pre-set bar was at least 80% recall at at least 99% precision.
+Commit 955a391 froze the injector schema and matcher v0 before any held-out data existed. The plan was to test generalisation with corruption classes the matcher's author had not seen. Held-out sets 1 to 3 were each written by a separate AI agent that read only the schema document and the injector, never the matcher. Set 4 was written by a human, described below. The pre-set bar was at least 80% recall at at least 99% precision.
 
 | Step | Commit | What happened |
 |---|---|---|
@@ -45,6 +45,7 @@ Commit 955a391 froze the injector schema and matcher v0 before any held-out data
 | Set 3 written | 25efdf7 | Classes: late_night_capture_shift, duplicate_refund_row, bank_tds_percent, neft_cutoff_batching. Matcher v2 was frozen at 8e2249f first; the set 3 file and its result were committed together in 25efdf7. |
 | Single run, matcher v2 | 25efdf7 | Default: recall 0.865, precision 0.998. Hard: 0.871 / 0.998. Baseline: 0.778 / 0.830 and 0.741 / 0.812. |
 | Matcher changed to v2.1 | 3f2197e | QA audit fix, described below. Made without looking at any held-out failure. Set 3 on seed 3001 is unchanged. |
+| Set 4 written and run once | ad9d821 | Written by a human, run once on the frozen matcher v2.1 (seed 4001). Default: recall 0.872, precision 0.9977, baseline 0.8639 / 0.83. Hard: 0.8565 / 0.9958, baseline 0.8143 / 0.7587. Matcher, simulator and injector unchanged since 3f2197e. |
 
 ### Matcher v2.1
 
@@ -54,7 +55,7 @@ v2.1 orders lines by (date, amount, narration, utr) only (`_obs_key` in `match/m
 
 The held-out 3 headline did not move on seed 3001 (default 0.8654 / 0.9984, hard 0.8707 / 0.9984). The own set on the hard profile fell from 0.9897 / 0.9975 to 0.9852 / 0.993. Set 1, no longer held out, is now 0.7587 / 0.963 (default) and 0.7577 / 0.9631 (hard). Set 2 is unchanged. Across five more draws of set 3 (seeds 11 to 15), default recall averages 0.8748 (0.8617 to 0.8854) and precision 0.9966 (0.992 to 0.9986). Hard recall averages 0.8718 (0.8599 to 0.8849) and precision 0.9972 (0.9921 to 0.9988). Precision no longer falls below 0.99 on any draw. The pre-audit minimum was 0.989, kept in `results/firstlook/seeds_matcher_v2.json`.
 
-The v2.1 code differs from the v2 code frozen at 8e2249f only in the ordering key and the ids. Set 3 is still the only clean generalisation number.
+The v2.1 code differs from the v2 code frozen at 8e2249f only in the ordering key and the ids. At that point set 3 was the only clean generalisation number; set 4 was added later (below).
 
 ### Limits of the freeze claim
 
@@ -62,7 +63,7 @@ Commits 8e2249f (matcher v2) and 25efdf7 (the set 3 file and its first run) are 
 
 ### Set 3 caveats
 
-Set 3 is the only clean generalisation number, and the bar was met only there. It has limits:
+Sets 3 and 4 are the clean generalisation numbers, and the bar was met on both. Set 3 has limits:
 
 * One run, one seed (3001), 20,000 payments.
 * Four classes, written by an AI agent. A human adversary who knows how reconcilers fail in practice would probably find more.
@@ -78,6 +79,42 @@ Per-class results on set 3, default profile:
 | bank_tds_percent | 48 | 0.145 | 0.992 |
 
 Percentage bank deductions are mostly left unmatched. The matcher only allows a flat bank charge up to Rs 25, so a credit short by 0.1% to 0.2% of a larger settlement falls outside it. The matcher abstains on those lines instead of guessing.
+
+## Held-out set 4 (human author)
+
+The project owner's friend sent a zip, `heldout.zip` (sha256 f566d4db3cb5a023468e75df011b8c73238f7bf4bfd5f150e410b9f209af61aa), with nine corruption classes. The friend says the classes were written without seeing the matcher. That is unverified. It rests on trust in the friend and the friend's README, which says so.
+
+What was checked: the zip's `classes.py` is byte-identical to `inject/heldout/classes_heldout4.py` (sha256 6de8a3679ff953748cea7c223a114aed16ffd30b1c0e87a7a52cca911f07ac91). The code was read before it ran: standard library only, no file or network access. The friend's `selftest.py` and `__init__.py` were not added, because the self-test builds its own synthetic context and uses a relative import. The friend's README is kept as `inject/heldout/HELDOUT4_README.md`.
+
+The classes: debit_carry_forward, partial_hold_release, debit_recovered_separately, settlement_reinitiated, bank_value_date_lag, utr_narration_mangle, tds_194o_withheld, gst_aggregate_rounding and duplicate_credit_reversed. The last three deliberately break the sum of a bank line.
+
+The set was run once with `python -m eval.run_heldout4`, which refuses to run a second time once `results/heldout4_default.json` exists. Seed 4001, 20,000 payments, matcher v2.1 frozen (matcher, simulator and injector unchanged since 3f2197e).
+
+| Profile | Matcher recall | Matcher precision | Baseline recall | Baseline precision |
+|---|---|---|---|---|
+| default | 0.872 | 0.9977 | 0.8639 | 0.830 |
+| hard | 0.8565 | 0.9958 | 0.8143 | 0.7587 |
+
+The pre-set bar (80% recall at 99% precision) is met on both clean sets, 3 and 4. The recall edge over the naive baseline on set 4 is small on the default profile (0.8 points) and larger on hard (4.2 points). The precision edge is large on both. Per class, default profile:
+
+| Class | Lines | Recall | Precision |
+|---|---|---|---|
+| tds_194o_withheld | 20 | 0.000 | 1.000 |
+| partial_hold_release | 10 | 0.168 | 1.000 |
+| settlement_reinitiated | 15 | 0.168 | 1.000 |
+| debit_carry_forward | 28 | 0.546 | 0.977 |
+| bank_value_date_lag | 26 | 0.721 | 1.000 |
+| duplicate_credit_reversed | 18 | 0.867 | 1.000 |
+| gst_aggregate_rounding | 16 | 0.890 | 1.000 |
+| utr_narration_mangle | 27 | 0.933 | 1.000 |
+| debit_recovered_separately | 35 | 0.975 | 0.975 |
+| clean | 258 | 1.000 | 1.000 |
+
+The matcher cannot handle percentage withholding (TDS under s.194-O is a percentage of gross sales), payouts that are held and released later or paid again under a new UTR, or value dates that lag beyond its three-day window. Set 4 is the strongest generalisation evidence here because a human wrote it. It is still one seed and one run, and the author's blindness is unverified.
+
+## Residual investigator experiment
+
+`docs/AGENT_PREREG.md` pre-registers an experiment on an LLM-driven investigator that calls deterministic tools on the lines the matcher left unmatched. It was committed before any agent code existed. There are no results yet, so none are reported here.
 
 ## Findings
 
@@ -110,4 +147,10 @@ python -m eval.seeds 20000
 
 `NETOUT_RESULTS=<folder>` redirects the output of `run_all`, `eval.seeds`, `eval.explain_eval` and `eval.make_summary`. When no LLM call answers, `eval.explain_eval` writes `results/explain_no_llm.json`, so it never overwrites the committed `results/explain.json`.
 
-The own set uses seed 1. Held-out sets 1, 2 and 3 use seeds 1001, 2001 and 3001. To reproduce a first-look file, check out the commit that produced it (`git checkout 955a391` for v0) and run `python -m eval.run_all 20000 1`. The current `run_all` writes only the final-state files, not the `firstlook/` ones.
+The own set uses seed 1. Held-out sets 1, 2, 3 and 4 use seeds 1001, 2001, 3001 and 4001. Set 4 is run by `python -m eval.run_heldout4` and not by `run_all`. To reproduce a first-look file, check out the commit that produced it (`git checkout 955a391` for v0) and run `python -m eval.run_all 20000 1`. The current `run_all` writes only the final-state files, not the `firstlook/` ones.
+
+## Reviewer feedback received
+
+Two written replies about the demo, passed on by the project owner. I could not verify who wrote either. The first says the idea is relevant but that its author would care about accuracy, an auditable breakdown and fast discrepancy flags, and would not trust it on real settlements without testing on real exports. The second says the breakdown is how a credit should be explained, and notes that its author could only read the page text because the figures are filled in by script (so it may not come from someone who ran the demo). Both asked for a top-to-bottom tie-out (gross payments, fee, GST on fee, refunds and disputes, net, compared with the bank credit and its UTR and date), a trace from every line to its source rows, unmatched entries flagged with a reason, and, in the second, gaps explained as TDS under section 194-O, GST rounding or a hold, plus a GST total that matches the gateway's invoice so input tax credit can be claimed.
+
+What changed in response: the demo walk-through now opens with that tie-out table, with a source-rows column and a short list of hypotheses for any gap (labelled as hypotheses). A plain results table is generated into the page for readers without scripting. What did not change: netout still runs only on synthetic data, and it does not compare its GST total with a tax invoice, so it must not be used for input tax credit claims. Both are stated on the page.

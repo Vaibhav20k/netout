@@ -140,6 +140,63 @@
     return "";
   }
 
+  // Top-to-bottom tie-out: gross payments to net, compared with the bank credit.
+  // Every figure is a sum over the matched rows; the last column says which rows it comes from.
+  function renderTie(s, rows) {
+    function sum(f) { return rows.filter(f).reduce(function (a, r) { return a + r.amount; }, 0); }
+    function ids(f) { var x = rows.filter(f); return x.length ? x.length + " row" + (x.length > 1 ? "s" : "") + ": " + x.slice(0, 3).map(function (r) { return r.entity_id; }).join(", ") + (x.length > 3 ? ", ..." : "") : "none"; }
+    var pay = function (r) { return r.type === "payment"; };
+    var gross = sum(pay);
+    var fee = rows.filter(pay).reduce(function (a, r) { return a + (r.fee || 0); }, 0);
+    var gst = rows.filter(pay).reduce(function (a, r) { return a + (r.tax || 0); }, 0);
+    var bundled = sum(function (r) { return r.type === "adjustment"; });
+    var refunds = sum(function (r) { return r.type === "refund"; });
+    var disputes = sum(function (r) { return r.type === "dispute"; });
+    var reversals = sum(function (r) { return r.type === "reversal"; });
+    var netTotal = gross - fee - gst - bundled - refunds - disputes + reversals;
+    var diff = s.line.amount - netTotal;
+    var t = el("table", "wtbl");
+    caption(t, "Tie-out to the bank credit", "Gross payments to net, then against the credit. Amounts in rupees. The last column traces each line to its source rows.");
+    t.append(headRow(["Line", "Amount", "Source rows"]));
+    var tb = el("tbody");
+    [["Gross payments", gross, pay, "+"],
+     ["Platform fee on payments", -fee, pay, MINUS],
+     ["GST on that fee", -gst, pay, MINUS],
+     ["Fee and GST bundled in an adjustment row", -bundled, function (r) { return r.type === "adjustment"; }, MINUS],
+     ["Refunds", -refunds, function (r) { return r.type === "refund"; }, MINUS],
+     ["Dispute deductions", -disputes, function (r) { return r.type === "dispute"; }, MINUS],
+     ["Dispute reversals", reversals, function (r) { return r.type === "reversal"; }, "+"]].forEach(function (p) {
+      var tr = el("tr"), h = th(p[0], "row");
+      tr.append(h, td(inr(p[1])), el("td", "small muted", ids(p[2])));
+      tb.append(tr);
+    });
+    var tf = el("tfoot");
+    [["Net from rows", netTotal, ""], ["Bank credit (UTR " + (s.line.utr == null ? "not on the statement" : s.line.utr) + ", " + s.line.date + ")", s.line.amount, ""],
+     ["Difference (credit minus net from rows)", diff, ""]].forEach(function (p) {
+      var tr = el("tr"); tr.append(th(p[0], "row"), td(inr(p[1]), "num m"), el("td"));
+      tf.append(tr);
+    });
+    t.append(tb, tf);
+    var wrap = wrapTable(t, "Tie-out to the bank credit");
+    wrap.classList.add("wtbl-wrap");
+    var msg;
+    if (diff === 0) {
+      msg = "The credit ties to the net from the rows exactly. Nothing is left to explain.";
+    } else {
+      var base = gross - refunds, tds = Math.round(base * 0.001 / 100) * 100;
+      var hyp = [];
+      if (Math.abs(diff) <= 50) hyp.push("GST or rupee rounding (within 50 paise)");
+      if (tds && Math.abs(Math.abs(diff) - tds) <= 100) hyp.push("TDS under section 194-O at 0.1% of gross payments minus refunds (about " + rupee(tds) + ")");
+      msg = "The credit is " + rupee(Math.abs(diff)) + (diff < 0 ? " short of" : " above") + " the net from the rows. " +
+        (hyp.length ? "Possible explanation: " + hyp.join("; ") + ". These are hypotheses, not findings." : "No known cause fits, so the line is flagged as unexplained instead of being forced to match.");
+    }
+    var note = el("p", diff === 0 ? "" : "fail", msg);
+    var caveat = el("p", "small muted", "netout computes the GST total from the rows. It does not compare it with the gateway's tax invoice, so do not use it to claim input tax credit without that check.");
+    var box = el("div", "tie");
+    box.append(wrap, note, caveat);
+    return box;
+  }
+
   function renderWalk() {
     var s = get("sample"), slot = $("walk-body");
     if (!s || !s.rows) return fail(slot, "The sample settlement is missing from data.js.");
@@ -194,7 +251,7 @@
     });
     notes.append(el("p", "small muted", s.note || ""));
 
-    slot.replaceChildren(arith, check, tw, kv, notes);
+    slot.replaceChildren(renderTie(s, rows), arith, check, tw, kv, notes);
   }
 
   // ---------- 4. where it fails ----------

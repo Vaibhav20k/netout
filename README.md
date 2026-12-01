@@ -9,9 +9,10 @@ Python 3.11 or newer, standard library only for the pipeline, pytest for the tes
 ## Read this first
 
 * All data is synthetic. The simulator makes the ledger, the injector corrupts it, and the scorer compares against the hidden truth. Nothing here has been run on real settlements.
-* The matcher was changed twice after it failed on held-out data. Held-out sets 1 and 2 are therefore no longer held out. Only set 3 is a clean generalisation number, and it is one run, on one seed, with four corruption classes written by an AI agent. That is weaker evidence than a human adversary would give. The full account is in [METHOD.md](METHOD.md).
+* The matcher was changed twice after it failed on held-out data. Held-out sets 1 and 2 are therefore no longer held out. Set 3 (written by an AI agent) and set 4 (written by a human) were run once each on a frozen matcher. Both are one run on one seed, and in both cases the author's blindness to the matcher rests on process and trust, not on anything checkable in the repo. The full account is in [METHOD.md](METHOD.md).
 * The score on the classes the matcher's author wrote (own set) is 0.996 recall at 1.0 precision (default profile). It proves little, because the matcher was built against those classes.
-* The pre-set bar was at least 80% recall at at least 99% precision. The first look at set 1 missed it (0.65 / 0.88). The first look at set 2 missed it (0.80 / 0.96). Set 3 met it (0.865 / 0.998), only after two rounds of changes. A third change, v2.1, removed an unobservable input from the matcher and did not move the set 3 result (see [METHOD.md](METHOD.md)).
+* The pre-set bar was at least 80% recall at at least 99% precision. The first look at set 1 missed it (0.65 / 0.88). The first look at set 2 missed it (0.80 / 0.96). Sets 3 and 4 met it (0.865 / 0.998 and 0.872 / 0.998), set 3 only after two rounds of changes. On set 4 the recall edge over the naive baseline is small (0.8 points, default profile). The precision edge is large.
+* Set 4 shows what the matcher cannot do: percentage withholding (TDS), held or re-initiated payouts, and bank value dates that lag beyond its window.
 * The simulator's dispute and reversal rows are an assumption. Razorpay's public docs do not describe how chargebacks appear in recon exports. Hold behaviour is also an assumption.
 * Razorpay already ships a Settlement Reconciliation report. netout adds an open benchmark with a fault taxonomy, published failures and an explanation layer.
 
@@ -29,10 +30,12 @@ Python 3.11 or newer, standard library only for the pipeline, pytest for the tes
 | Held-out 2, first look | v1 | hard | 0.790 | 0.954 | 0.867 | 0.846 |
 | Held-out 3, one run | v2 frozen, same on v2.1 | default | 0.865 | 0.998 | 0.778 | 0.830 |
 | Held-out 3, one run | v2 frozen, same on v2.1 | hard | 0.871 | 0.998 | 0.741 | 0.812 |
+| Held-out 4 (human author), one run | v2.1 frozen | default | 0.872 | 0.998 | 0.864 | 0.830 |
+| Held-out 4 (human author), one run | v2.1 frozen | hard | 0.857 | 0.996 | 0.814 | 0.759 |
 
 The matcher is now v2.1. On seed 3001 it scores exactly what v2 scored on held-out 3. Sets 1 and 2 are no longer held out; the current matcher scores 0.759 / 0.963 (default) and 0.758 / 0.963 (hard) on set 1, and 0.867 / 0.992 and 0.866 / 0.996 on set 2.
 
-Only the held-out 3 rows are a clean test. The held-out 1 and 2 rows are first looks, taken before the matcher was changed in response. At first look on set 2 the matcher's recall was below the baseline's.
+Only the held-out 3 and 4 rows are clean tests. Set 4 was written by a human and sent as a zip; the author says it was written without seeing the matcher, and that is unverified. The held-out 1 and 2 rows are first looks, taken before the matcher was changed in response. At first look on set 2 the matcher's recall was below the baseline's.
 
 Weakest classes on held-out 3 (default profile):
 
@@ -45,6 +48,21 @@ Weakest classes on held-out 3 (default profile):
 | duplicate_refund_row | 0.746 | 0.985 |
 | late_night_capture_shift | 0.904 | 0.999 |
 
+Weakest classes on held-out 4 (default profile, recall; precision is 0.975 to 1.0 for all of them):
+
+| Class | Recall |
+|---|---|
+| tds_194o_withheld | 0.000 |
+| partial_hold_release | 0.168 |
+| settlement_reinitiated | 0.168 |
+| debit_carry_forward | 0.546 |
+| bank_value_date_lag | 0.721 |
+| duplicate_credit_reversed | 0.867 |
+| gst_aggregate_rounding | 0.890 |
+| utr_narration_mangle | 0.933 |
+| debit_recovered_separately | 0.975 |
+| clean lines | 1.000 |
+
 Explanation layer, 60,000 payments, seed 1: rule diagnosis scores micro precision 0.966 and micro recall 0.974 against the injected class labels. On 40 missing-row cases a free OpenRouter model answered 29 and named the missing row's type correctly 20 times. The sign rule got 39 of 40. The rules explain; the model is optional phrasing.
 
 Five more data draws of held-out 3 (seeds 11 to 15, `results/seeds.json`): default recall averaged 0.875 (0.862 to 0.885) and precision 0.997 (0.992 to 0.999). Hard: recall 0.872 (0.860 to 0.885), precision 0.997 (0.992 to 0.999).
@@ -56,6 +74,7 @@ Sources: `results/summary.json`, `results/seeds.json`, `results/firstlook/` and 
 ```
 python -m pytest -q tests          # 9 tests, a few seconds
 python -m eval.run_all 20000 1     # all benchmark runs, about a minute; rewrites results/*.json
+python -m eval.run_heldout4        # set 4, one-shot: refuses to run again once results/heldout4_default.json exists
 python -m eval.seeds 20000         # variance of the frozen matcher over five data draws (results/seeds.json)
 python -m eval.make_summary        # rebuild results/summary.json and demo/data.js
 python -m eval.explain_eval 60000 1 40   # diagnosis eval; the LLM part needs OPENROUTER_API_KEY
@@ -73,7 +92,7 @@ The LLM layer reads `OPENROUTER_API_KEY` from the environment or a local `.env`.
 | Path | Contents |
 |---|---|
 | `sim/` | Simulator that builds a clean ledger with known truth. `calibration.py` tags each constant PUBLIC or ASSUMED. |
-| `inject/` | Corruption classes and the frozen schema (`schema.json`, `SCHEMA.md`). `inject/heldout/` holds the three held-out sets. |
+| `inject/` | Corruption classes and the frozen schema (`schema.json`, `SCHEMA.md`). `inject/heldout/` holds the four held-out sets; set 4 comes with the author's `HELDOUT4_README.md`. |
 | `match/` | `matcher.py` (layers L1 to L3) and `baseline.py` (naive amount-and-date). |
 | `eval/` | Scorer (`metrics.py`), benchmark runner, summary builder, explanation eval. |
 | `explain/` | `rules.py` for rule diagnosis, `llm.py` for optional OpenRouter phrasing. |
@@ -83,7 +102,7 @@ The LLM layer reads `OPENROUTER_API_KEY` from the environment or a local `.env`.
 | `tests/` | Nine pytest tests, including an invariance test: relabelling bank line ids and shuffling the input must not change the matcher's output. |
 | `docs/` | Architecture, changelog, and `razorpay-doc-notes.md`, the notes on Razorpay's public docs used for calibration. |
 
-Further reading: [METHOD.md](METHOD.md) for the method and the history of the held-out sets, [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for how the pieces fit, [docs/CHANGELOG.md](docs/CHANGELOG.md), [CONTRIBUTING.md](CONTRIBUTING.md), [SUBMISSION.md](SUBMISSION.md).
+Further reading: [METHOD.md](METHOD.md) for the method and the history of the held-out sets, [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for how the pieces fit, [docs/CHANGELOG.md](docs/CHANGELOG.md), [CONTRIBUTING.md](CONTRIBUTING.md), [SUBMISSION.md](SUBMISSION.md). A pre-registered experiment on a residual investigator agent is described in [docs/AGENT_PREREG.md](docs/AGENT_PREREG.md); it has no results yet.
 
 ## Sources and limits
 

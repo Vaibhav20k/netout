@@ -59,7 +59,7 @@ Constants: `TOL` 2 paise, `BANK_CHARGE_MAX` 2500 paise, `SUBSET_MAX_N` 28, `MAX_
 
 ## Outputs
 
-`eval/run_all.py` writes `results/own_*.json` and `results/heldout*_*.json`. `eval/seeds.py` writes `results/seeds.json` (five data draws, seeds 11 to 15). `eval/explain_eval.py` writes `results/explain.json`, or `results/explain_no_llm.json` when no LLM call answered, so a run without a key cannot overwrite the committed LLM result. `eval/make_summary.py` collects them, plus `results/firstlook/`, into `results/summary.json` and `demo/data.js`. All of these honour `NETOUT_RESULTS` as the output folder.
+`eval/run_all.py` writes `results/own_*.json` and `results/heldout*_*.json`. `eval/run_heldout4.py` runs held-out set 4 once (seed 4001) and writes `results/heldout4_*.json`; it refuses to run again once `results/heldout4_default.json` exists. `eval/seeds.py` writes `results/seeds.json` (five data draws, seeds 11 to 15). `eval/explain_eval.py` writes `results/explain.json`, or `results/explain_no_llm.json` when no LLM call answered, so a run without a key cannot overwrite the committed LLM result. `eval/make_summary.py` collects them, plus `results/firstlook/`, into `results/summary.json` and `demo/data.js`. All of these honour `NETOUT_RESULTS` as the output folder.
 
 ## Known input limits
 

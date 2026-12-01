@@ -41,7 +41,7 @@
         <p class="what" id="hl-what"></p>
         <p class="caveat" id="hl-base"></p>
         <p class="caveat" id="hl-caveat"></p>
-        <noscript><p class="err">The numbers on this page are filled in from data.js by script. Enable scripting to see them.</p></noscript>
+        <noscript><p class="err">The charts and walk-through need scripting. A plain table of the main results follows in the Results section.</p></noscript>
       </div>
     </div>
   </section>
@@ -53,6 +53,7 @@
         <p>Each row is a set of corrupted bank lines scored against the hidden truth. The matcher was changed after it failed on held-out 1 and again after held-out 2, so those two sets are shown as first looks. Only held-out 3 is a clean run. <span id="res-scale"></span></p>
       </div>
       <div id="results-tables" data-needs-data></div>
+      <noscript><!--STATIC-START--><table><caption>Entity recall and precision, default profile, 20,000 synthetic payments. Bar: 80% recall at 99% precision.</caption><thead><tr><th scope="col">Set</th><th scope="col">Matcher recall</th><th scope="col">Matcher precision</th><th scope="col">Naive baseline recall</th><th scope="col">Naive baseline precision</th></tr></thead><tbody><tr><th scope="row">Own set (classes we wrote)</th><td>99.6%</td><td>100.0%</td><td>84.3%</td><td>90.2%</td></tr><tr><th scope="row">Held-out 1, first look (matcher v0)</th><td>65.4%</td><td>88.3%</td><td>61.2%</td><td>68.8%</td></tr><tr><th scope="row">Held-out 2, first look (matcher v1)</th><td>79.8%</td><td>96.4%</td><td>92.4%</td><td>86.7%</td></tr><tr><th scope="row">Held-out 3, clean run (matcher v2.1)</th><td>86.5%</td><td>99.8%</td><td>77.8%</td><td>83.0%</td></tr><tr><th scope="row">Held-out 4, written by a friend (matcher v2.1)</th><td>87.2%</td><td>99.8%</td><td>86.4%</td><td>83.0%</td></tr></tbody></table><p>All data is synthetic. The sets before held-out 3 and 4 are shown as first looks because the matcher was changed after seeing them.</p><!--STATIC-END--></noscript>
       <aside class="note" aria-labelledby="h-synth">
         <h3 id="h-synth">Synthetic data</h3>
         <p>Every ledger, bank line and settlement here is generated. Nothing comes from Razorpay or any merchant, and nothing has been run on real settlements. The corruption classes are guesses at how reconciliation exports go wrong, not observed failures.</p>
