@@ -15,7 +15,7 @@ from inject.inject import build_views
 from match import matcher, baseline
 from eval.metrics import score
 
-RESULTS = os.path.join(os.path.dirname(__file__), "..", "results")
+RESULTS = os.environ.get("NETOUT_RESULTS") or os.path.join(os.path.dirname(__file__), "..", "results")
 
 
 def run(n, seed, extra=None, classes=None, profile="default"):
