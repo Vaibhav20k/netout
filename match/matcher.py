@@ -163,7 +163,17 @@ def match(recon_rows, bank_lines):
             take(L, rows, layer)
             return
         if s > A + TOL:
-            sub = _subset_equal([net(r) for r in rows], A)
+            vals = [net(r) for r in rows]
+            sols = _find_subsets(vals, s - A, 3)   # the bank paid all but <=3 rows (small partial credit)
+            if sols:
+                m = min(len(x) for x in sols)
+                best = [x for x in sols if len(x) == m]
+                if m >= 1 and len(best) == 1:
+                    rm = set(best[0])
+                    take(L, [r for i, r in enumerate(rows) if i not in rm], layer + "-part")
+                    groups[sid] = [rows[i] for i in sorted(rm)]
+                    return
+            sub = _subset_equal(vals, A)
             if sub is not None:
                 chosen = [rows[i] for i in sub]
                 take(L, chosen, layer + "-part")
@@ -179,6 +189,18 @@ def match(recon_rows, bank_lines):
                 g_used.update((sid, comp[0]))
                 take(L, groups[sid] + groups[comp[0]], layer + "-merge")
                 return
+        if s < A - TOL and sid in gdate:
+            # one row belongs to this credit but was filed under a neighbouring settlement
+            need = A - s
+            cands = [(c, i) for c in groups if c != sid and c not in g_used and c in gdate
+                     and abs((gdate[c] - gdate[sid]).days) <= 6
+                     for i, r in enumerate(groups[c]) if abs(net(r) - need) <= TOL]
+            if len(cands) == 1:
+                c, i = cands[0]
+                r = groups[c].pop(i)
+                g_used.add(sid)
+                take(L, rows + [r], layer + "-xfer")
+                return
         if s > A + BANK_CHARGE_MAX:
             result[L["line_id"]] = {"entities": [], "layer": "abstain-partial", "partial": False}
             return  # bank paid much less than the group: likely a partial credit we could not split; do not guess
@@ -191,8 +213,18 @@ def match(recon_rows, bank_lines):
         A, D = L["amount"], date.fromisoformat(L["date"])
         sid = sid_by_utr(L["utr"])
         if sid:
-            take_group(L, sid, "L1-utr")
-            continue
+            in_win = sid in gdate and 0 <= (D - gdate[sid]).days <= MAX_SHIFT_DAYS
+            sum_ok = abs(gsum(sid) - A) <= TOL
+            if sum_ok or in_win:
+                if not sum_ok:   # a UTR whose group does not add up: prefer a unique exact-sum group in the window
+                    ex = [s2 for s2 in groups if s2 not in g_used and s2 in gdate
+                          and 0 <= (D - gdate[s2]).days <= MAX_SHIFT_DAYS and abs(gsum(s2) - A) <= TOL]
+                    if len(ex) == 1:
+                        take_group(L, ex[0], "L1-sum")
+                        continue
+                take_group(L, sid, "L1-utr")
+                continue
+            # else: the UTR points at a group that is out of window and does not add up -> do not trust it
         win = [s for s in groups if s not in g_used and s in gdate and 0 <= (D - gdate[s]).days <= MAX_SHIFT_DAYS]
         exact = [s for s in win if abs(gsum(s) - A) <= TOL]
         if len(exact) == 1:

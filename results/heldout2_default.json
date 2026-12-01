@@ -75,13 +75,13 @@
   "by_class": {
    "clean": {
     "lines": 177,
-    "precision": 0.9981,
-    "recall": 0.9734
+    "precision": 0.9976,
+    "recall": 1.0
    },
    "date_shift": {
     "lines": 15,
-    "precision": 0.9951,
-    "recall": 0.7547
+    "precision": 0.9955,
+    "recall": 0.8207
    },
    "duplicate_bank_line": {
     "lines": 7,
@@ -90,23 +90,23 @@
    },
    "fee_gst_bundled": {
     "lines": 11,
-    "precision": 0.9292,
-    "recall": 0.903
+    "precision": 0.9982,
+    "recall": 1.0
    },
    "instant_settlement": {
     "lines": 96,
-    "precision": 0.9982,
-    "recall": 0.8714
+    "precision": 0.9969,
+    "recall": 0.8888
    },
    "misfiled_next_settlement": {
     "lines": 42,
-    "precision": 0.2576,
-    "recall": 0.0233
+    "precision": 0.8642,
+    "recall": 0.1515
    },
    "misposted_utr": {
     "lines": 48,
-    "precision": 0.6176,
-    "recall": 0.3721
+    "precision": 0.9483,
+    "recall": 0.7241
    },
    "missing_row": {
     "lines": 8,
@@ -115,8 +115,8 @@
    },
    "missing_settlement_id": {
     "lines": 17,
-    "precision": 0.9932,
-    "recall": 0.7191
+    "precision": 0.9936,
+    "recall": 0.7626
    },
    "missing_utr": {
     "lines": 10,
@@ -130,26 +130,28 @@
    },
    "refund_rounded_view": {
     "lines": 48,
-    "precision": 0.9985,
-    "recall": 0.8111
+    "precision": 0.9986,
+    "recall": 0.9
    }
   },
   "duplicates_flagged": "7/7",
-  "entity_precision": 0.9643,
-  "entity_recall": 0.7976,
+  "entity_precision": 0.9921,
+  "entity_recall": 0.8672,
   "layers": {
-   "L1-charge": 1,
-   "L1-sum": 22,
-   "L1-utr": 347,
+   "L1-charge": 3,
+   "L1-sum": 34,
+   "L1-utr": 341,
+   "L1-utr-merge": 2,
+   "L1-utr-part": 7,
    "L3": 9,
-   "L3-partial": 3,
-   "abstain-partial": 47,
-   "none": 19
+   "L3-partial": 4,
+   "abstain-partial": 32,
+   "none": 16
   },
   "lines": 448,
-  "lines_exact": 0.7433
+  "lines_exact": 0.7835
  },
- "matcher_seconds": 0.84,
+ "matcher_seconds": 0.89,
  "n_entities": 20641,
  "n_payments": 20000,
  "n_settlements": 400,

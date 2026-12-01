@@ -75,13 +75,13 @@
   "by_class": {
    "clean": {
     "lines": 170,
-    "precision": 0.9982,
-    "recall": 0.9601
+    "precision": 0.9981,
+    "recall": 1.0
    },
    "date_shift": {
     "lines": 15,
-    "precision": 0.846,
-    "recall": 0.6902
+    "precision": 1.0,
+    "recall": 0.8589
    },
    "duplicate_bank_line": {
     "lines": 7,
@@ -95,61 +95,64 @@
    },
    "instant_settlement": {
     "lines": 96,
-    "precision": 0.9979,
-    "recall": 0.9061
+    "precision": 0.9968,
+    "recall": 0.9427
    },
    "misfiled_next_settlement": {
     "lines": 44,
-    "precision": 0.478,
-    "recall": 0.0415
+    "precision": 0.9949,
+    "recall": 0.0829
    },
    "misposted_utr": {
     "lines": 48,
-    "precision": 0.583,
-    "recall": 0.3568
+    "precision": 0.9748,
+    "recall": 0.6688
    },
    "missing_row": {
     "lines": 8,
-    "precision": 0.9963,
-    "recall": 0.6601
+    "precision": 0.9968,
+    "recall": 0.7709
    },
    "missing_settlement_id": {
     "lines": 17,
-    "precision": 0.8983,
-    "recall": 0.8803
+    "precision": 0.999,
+    "recall": 0.9808
    },
    "missing_utr": {
     "lines": 10,
-    "precision": 0.8551,
-    "recall": 0.6512
+    "precision": 1.0,
+    "recall": 0.7594
    },
    "paise_drift": {
     "lines": 16,
     "precision": 1.0,
-    "recall": 0.8342
+    "recall": 0.8973
    },
    "refund_rounded_view": {
     "lines": 48,
-    "precision": 0.9557,
-    "recall": 0.7851
+    "precision": 0.9977,
+    "recall": 0.8284
    }
   },
   "duplicates_flagged": "7/7",
-  "entity_precision": 0.9542,
-  "entity_recall": 0.7899,
+  "entity_precision": 0.9956,
+  "entity_recall": 0.8655,
   "layers": {
-   "L1-charge": 1,
-   "L1-sum": 18,
-   "L1-utr": 345,
-   "L3": 7,
-   "L3-partial": 10,
-   "abstain-partial": 47,
-   "none": 21
+   "L1-charge": 2,
+   "L1-sum": 32,
+   "L1-utr": 339,
+   "L1-utr-merge": 1,
+   "L1-utr-part": 3,
+   "L1-utr-xfer": 2,
+   "L3": 8,
+   "L3-partial": 9,
+   "abstain-partial": 35,
+   "none": 18
   },
   "lines": 449,
-  "lines_exact": 0.7261
+  "lines_exact": 0.7862
  },
- "matcher_seconds": 0.93,
+ "matcher_seconds": 0.99,
  "n_entities": 21465,
  "n_payments": 20000,
  "n_settlements": 401,
