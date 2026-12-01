@@ -1,0 +1,57 @@
+{
+ "missing_row_type": {
+  "cases": 6,
+  "llm_answered": 0,
+  "llm_correct": 0,
+  "llm_stats": {
+   "errors": 18,
+   "http_429": 36
+  },
+  "rules_correct": 6,
+  "samples": [],
+  "verdict": "LLM not run (no key or API failures)"
+ },
+ "n_payments": 20000,
+ "rules": {
+  "micro_precision": 0.9789,
+  "micro_recall": 0.9347,
+  "per_label": {
+   "date_shift": {
+    "fn": 0,
+    "fp": 1,
+    "tp": 49
+   },
+   "duplicate_bank_line": {
+    "fn": 19,
+    "fp": 0,
+    "tp": 19
+   },
+   "fee_gst_bundled": {
+    "fn": 0,
+    "fp": 0,
+    "tp": 54
+   },
+   "missing_row": {
+    "fn": 2,
+    "fp": 6,
+    "tp": 11
+   },
+   "missing_settlement_id": {
+    "fn": 0,
+    "fp": 0,
+    "tp": 122
+   },
+   "missing_utr": {
+    "fn": 1,
+    "fp": 0,
+    "tp": 92
+   },
+   "paise_drift": {
+    "fn": 4,
+    "fp": 1,
+    "tp": 25
+   }
+  }
+ },
+ "seed": 1
+}

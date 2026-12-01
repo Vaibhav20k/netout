@@ -1,0 +1,156 @@
+{
+ "baseline": {
+  "by_class": {
+   "bank_flat_charge": {
+    "lines": 60,
+    "precision": 0.8412,
+    "recall": 0.7436
+   },
+   "clean": {
+    "lines": 48,
+    "precision": 0.9688,
+    "recall": 0.8968
+   },
+   "date_shift": {
+    "lines": 72,
+    "precision": 0.0,
+    "recall": 0.0
+   },
+   "duplicate_bank_line": {
+    "lines": 16,
+    "precision": 0.8014,
+    "recall": 0.7351
+   },
+   "fee_gst_bundled": {
+    "lines": 24,
+    "precision": 0.7488,
+    "recall": 0.6452
+   },
+   "garbled_utr": {
+    "lines": 61,
+    "precision": 0.6078,
+    "recall": 0.5032
+   },
+   "merged_consecutive": {
+    "lines": 61,
+    "precision": 0.8398,
+    "recall": 0.3959
+   },
+   "missing_row": {
+    "lines": 14,
+    "precision": 0.9739,
+    "recall": 0.8705
+   },
+   "missing_settlement_id": {
+    "lines": 155,
+    "precision": 0.6643,
+    "recall": 0.5769
+   },
+   "missing_utr": {
+    "lines": 33,
+    "precision": 0.7006,
+    "recall": 0.6505
+   },
+   "paise_drift": {
+    "lines": 15,
+    "precision": 0.6662,
+    "recall": 0.5558
+   },
+   "split_partial_credit": {
+    "lines": 112,
+    "precision": 0.2583,
+    "recall": 0.4012
+   }
+  },
+  "duplicates_flagged": "16/16",
+  "entity_precision": 0.677,
+  "entity_recall": 0.5779,
+  "layers": {
+   "naive": 402
+  },
+  "lines": 402,
+  "lines_exact": 0.0
+ },
+ "matcher": {
+  "by_class": {
+   "bank_flat_charge": {
+    "lines": 60,
+    "precision": 0.9647,
+    "recall": 0.8334
+   },
+   "clean": {
+    "lines": 48,
+    "precision": 1.0,
+    "recall": 1.0
+   },
+   "date_shift": {
+    "lines": 72,
+    "precision": 0.9164,
+    "recall": 0.6298
+   },
+   "duplicate_bank_line": {
+    "lines": 16,
+    "precision": 0.9986,
+    "recall": 0.9354
+   },
+   "fee_gst_bundled": {
+    "lines": 24,
+    "precision": 0.9613,
+    "recall": 0.9491
+   },
+   "garbled_utr": {
+    "lines": 61,
+    "precision": 0.81,
+    "recall": 0.4012
+   },
+   "merged_consecutive": {
+    "lines": 61,
+    "precision": 0.9966,
+    "recall": 0.3643
+   },
+   "missing_row": {
+    "lines": 14,
+    "precision": 0.9982,
+    "recall": 0.8282
+   },
+   "missing_settlement_id": {
+    "lines": 155,
+    "precision": 0.9203,
+    "recall": 0.6261
+   },
+   "missing_utr": {
+    "lines": 33,
+    "precision": 0.9472,
+    "recall": 0.5522
+   },
+   "paise_drift": {
+    "lines": 15,
+    "precision": 0.9448,
+    "recall": 0.8793
+   },
+   "split_partial_credit": {
+    "lines": 112,
+    "precision": 0.4944,
+    "recall": 0.3923
+   }
+  },
+  "duplicates_flagged": "16/16",
+  "entity_precision": 0.905,
+  "entity_recall": 0.6765,
+  "layers": {
+   "L1-sum": 16,
+   "L1-utr": 178,
+   "L3": 26,
+   "L3-partial": 85,
+   "none": 97
+  },
+  "lines": 402,
+  "lines_exact": 0.3831
+ },
+ "matcher_seconds": 30.64,
+ "n_entities": 21513,
+ "n_payments": 20000,
+ "n_settlements": 407,
+ "profile": "hard",
+ "seed": 1001
+}
