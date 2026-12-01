@@ -11,11 +11,12 @@ LABELS = ["missing_settlement_id", "missing_utr", "paise_drift", "date_shift", "
           "duplicate_bank_line"]
 
 
-def diagnose(line, pred, rows_by_id):
+def diagnose(line, pred, rows_by_id, has_twin=False):
     """Return (labels, residual_paise, missing_sign) for one bank line."""
     if pred["layer"] == "dup":
         return ["duplicate_bank_line"], 0, 0
     ents = [rows_by_id[i] for i in pred["entities"]]
+    extra = ["duplicate_bank_line"] if has_twin else []
     resid = line["amount"] - sum(net(r) for r in ents)
     labels = []
     if not ents:
@@ -41,4 +42,4 @@ def diagnose(line, pred, rows_by_id):
     if ref and date.fromisoformat(line["date"]) > ref:
         labels.append("date_shift")
     sign = 1 if resid > 0 else -1 if resid < 0 else 0
-    return labels, resid, sign
+    return labels + extra, resid, sign

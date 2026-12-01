@@ -31,13 +31,14 @@ def main():
     kind_of = {e.id: e.kind for e in ents}
     lines = {l["line_id"]: l for l in views["bank_lines"]}
 
+    twins = {l["line_id"][:-4] for l in views["bank_lines"] if l["line_id"].endswith("_dup")}
     tp = fp = fn = 0
     per = {k: [0, 0, 0] for k in LABELS}
     miss_cases = []
     for lid, t in truth.items():
         if lid not in pred:
             continue
-        labels, resid, sign = diagnose(lines[lid], pred[lid], rows)
+        labels, resid, sign = diagnose(lines[lid], pred[lid], rows, has_twin=lid in twins)
         want = set(t["classes"])
         got = set(labels)
         for k in LABELS:

@@ -12,7 +12,7 @@ import urllib.error
 
 ROOT = os.path.join(os.path.dirname(__file__), "..")
 CACHE = os.path.join(ROOT, "results", "llm_cache")
-MODELS = ["google/gemma-4-31b-it:free", "nvidia/nemotron-3.5-lightning:free", "google/gemma-4-26b-a4b-it:free"]
+MODELS = ["baidu/ernie-5.5-flash-preview:free", "google/gemma-4-31b-it:free", "google/gemma-4-26b-a4b-it:free"]
 TYPES = ["payment", "refund", "dispute", "reversal", "unknown"]
 
 SYSTEM = (
@@ -41,7 +41,7 @@ def _call(model, prompt, key, timeout=60):
     req = urllib.request.Request("https://openrouter.ai/api/v1/chat/completions", data=body,
                                  headers={"Authorization": "Bearer " + key, "Content-Type": "application/json"})
     with urllib.request.urlopen(req, timeout=timeout) as r:
-        return json.load(r)["choices"][0]["message"]["content"]
+        return json.load(r)["choices"][0]["message"].get("content") or ""
 
 
 def _parse(text):

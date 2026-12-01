@@ -1,0 +1,72 @@
+{
+ "rules": {
+  "micro_precision": 0.9686,
+  "micro_recall": 0.9755,
+  "per_label": {
+   "missing_settlement_id": {
+    "tp": 398,
+    "fp": 1,
+    "fn": 1
+   },
+   "missing_utr": {
+    "tp": 277,
+    "fp": 0,
+    "fn": 6
+   },
+   "paise_drift": {
+    "tp": 81,
+    "fp": 8,
+    "fn": 7
+   },
+   "date_shift": {
+    "tp": 166,
+    "fp": 3,
+    "fn": 4
+   },
+   "fee_gst_bundled": {
+    "tp": 156,
+    "fp": 2,
+    "fn": 4
+   },
+   "missing_row": {
+    "tp": 64,
+    "fp": 26,
+    "fn": 9
+   },
+   "duplicate_bank_line": {
+    "tp": 92,
+    "fp": 0,
+    "fn": 0
+   }
+  }
+ },
+ "missing_row_type": {
+  "cases": 40,
+  "rules_correct": 39,
+  "llm_answered": 29,
+  "llm_correct": 20,
+  "llm_stats": {
+   "unparseable": 8,
+   "http_429": 77,
+   "calls": 29
+  },
+  "verdict": "LLM no better than the sign rule",
+  "samples": [
+   {
+    "residual_paise": 33426,
+    "llm": "The bank credited 334.26 rupees more than your 53 matched rows explain, so a payment row is likely missing from the match and should be located and linked to this settlement.",
+    "true_kind": "payment"
+   },
+   {
+    "residual_paise": 31469,
+    "llm": "The bank credited 314.69 rupees more than your 118 matched rows explain, so a payment row of that amount is likely missing from the match.",
+    "true_kind": "payment"
+   },
+   {
+    "residual_paise": 147169,
+    "llm": "The bank credited 1471.69 rupees more than the 37 matched rows explain, so a payment (or reversal) row is likely missing from the match.",
+    "true_kind": "payment"
+   }
+  ]
+ }
+}
