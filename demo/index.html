@@ -1,0 +1,295 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>netout: settlement reconciliation benchmark</title>
+<meta name="description" content="netout matches a settlement credit to its rows and flags the rest. Open benchmark on synthetic data, with its failures published.">
+<meta name="color-scheme" content="light dark">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="site-head">
+  <div class="wrap">
+    <a class="wordmark" href="#top">netout</a>
+    <nav class="site-nav" aria-label="Sections">
+      <ul>
+        <li><a href="#results">Results</a></li>
+        <li><a href="#walkthrough">Walk-through</a></li>
+        <li><a href="#fails">Where it fails</a></li>
+        <li><a href="#llm">LLM</a></li>
+        <li><a href="#method">Method</a></li>
+        <li><a href="#architecture">Architecture</a></li>
+        <li><a href="#reproduce">Reproduce</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+  <section class="hero" id="top" aria-labelledby="h-title">
+    <div class="wrap">
+      <div>
+        <h1 id="h-title">One bank credit, taken apart.</h1>
+        <p class="pitch">netout matches a settlement credit to its rows and flags the rest.</p>
+        <p class="hero-note">Independent, open-source, not affiliated with Razorpay. All data is synthetic.</p>
+      </div>
+      <div class="headline-num" id="headline-body" data-needs-data>
+        <p class="big" id="hl-num" aria-label="Headline recall">&nbsp;</p>
+        <p class="what" id="hl-what"></p>
+        <p class="caveat" id="hl-base"></p>
+        <p class="caveat" id="hl-caveat"></p>
+        <noscript><p class="err">The numbers on this page are filled in from data.js by script. Enable scripting to see them.</p></noscript>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec" id="results" aria-labelledby="h-results">
+    <div class="wrap">
+      <h2 id="h-results">Results, including the bad first looks</h2>
+      <div class="prose lead">
+        <p>Each row is a set of corrupted bank lines scored against the hidden truth. The matcher was changed after it failed on held-out 1 and again after held-out 2, so those two sets are shown as first looks. Only held-out 3 is a clean run. <span id="res-scale"></span></p>
+      </div>
+      <div id="results-tables" data-needs-data></div>
+      <aside class="note" aria-labelledby="h-synth">
+        <h3 id="h-synth">Synthetic data</h3>
+        <p>Every ledger, bank line and settlement here is generated. Nothing comes from Razorpay or any merchant, and nothing has been run on real settlements. The corruption classes are guesses at how reconciliation exports go wrong, not observed failures.</p>
+      </aside>
+    </div>
+  </section>
+
+  <section class="sec" id="walkthrough" aria-labelledby="h-walk">
+    <div class="wrap">
+      <h2 id="h-walk">Walk through one settlement</h2>
+      <div class="prose lead">
+        <p>Razorpay pays one net credit per settlement. Here is one such credit from the benchmark, taken apart. It comes from the same pipeline that produces the scored numbers.</p>
+      </div>
+      <div class="credit">
+        <p class="amt" id="walk-credit" aria-label="Bank credit">&nbsp;</p>
+        <dl id="walk-line"></dl>
+      </div>
+      <div id="walk-body" data-needs-data></div>
+      <p class="prose small muted">Net rule: a payment contributes amount minus fee minus tax (null counts as 0). A refund, dispute or adjustment contributes minus its amount. A reversal contributes plus its amount. Amounts are stored as integer paise and shown as rupees.</p>
+    </div>
+  </section>
+
+  <section class="sec" id="fails" aria-labelledby="h-fails">
+    <div class="wrap">
+      <h2 id="h-fails">Where it fails</h2>
+      <div class="prose lead"><p>These are the results that do not flatter the matcher. They come from the same files as the table above.</p></div>
+
+      <h3>It missed the bar on the first held-out set</h3>
+      <div id="fail-bar" data-needs-data></div>
+
+      <h3>On held-out 2 it recalled less than the naive baseline</h3>
+      <div id="fail-base" data-needs-data></div>
+
+      <h3>Split partial credits cannot be identified from amounts</h3>
+      <div id="fail-split" data-needs-data></div>
+
+      <h3>Recall by class on the clean run</h3>
+      <div id="fail-class" data-needs-data></div>
+    </div>
+  </section>
+
+  <section class="sec" id="llm" aria-labelledby="h-llm">
+    <div class="wrap">
+      <h2 id="h-llm">The LLM was not better than a rule</h2>
+      <div class="prose lead"><p>netout explains what it cannot match, for example which kind of row is probably missing. A free hosted model was tried against a plain rule on the sign of the residual.</p></div>
+      <div id="llm-body" data-needs-data></div>
+    </div>
+  </section>
+
+  <section class="sec" id="method" aria-labelledby="h-method">
+    <div class="wrap">
+      <h2 id="h-method">Method</h2>
+      <div class="prose">
+        <p>Razorpay pays an Indian merchant one net bank credit per settlement: payments, less the fee and GST, less refunds and dispute deductions. A reconciler has to explain that single number from the rows behind it.</p>
+        <p>netout decomposes the credit in three layers. Layer 1 uses exact keys such as the UTR. Layer 2 matches a single row. Layer 3 searches for a subset of rows that adds up to the credit. Whatever is left gets a diagnosis label instead of a guess.</p>
+        <p>To measure this, a simulator writes a clean ledger and an injector corrupts two views of it, the recon rows and the bank lines, while the truth is kept aside. The injector schema is frozen. Held-out corruption classes were written by a separate agent that read the schema and the injector but never the matcher. <span id="m-facts"></span></p>
+      </div>
+
+      <h3>What is calibrated and what is assumed</h3>
+      <div class="cols">
+        <div>
+          <p><strong>Calibrated to public sources</strong></p>
+          <ul>
+            <li>2% fee, per Razorpay public docs</li>
+            <li>18% GST, per Razorpay public docs</li>
+            <li>T+2 business days settlement, per Razorpay public docs</li>
+            <li>Non-working Sundays and 2nd and 4th Saturdays, per Razorpay public docs</li>
+          </ul>
+        </div>
+        <div>
+          <p><strong>Assumed</strong></p>
+          <ul>
+            <li>Payment mix</li>
+            <li>Amount distribution</li>
+            <li>Refund, dispute and hold rates</li>
+            <li>Price catalog</li>
+          </ul>
+        </div>
+      </div>
+      <div class="prose">
+        <p class="small muted">The held-out sets use classes chosen by an AI agent, which is weaker evidence than a human adversary would give. Results here are for synthetic data only and say nothing about real settlements.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec" id="architecture" aria-labelledby="h-arch">
+    <div class="wrap">
+      <h2 id="h-arch">Architecture</h2>
+      <figure class="fig">
+        <div class="fig-scroll">
+
+<svg class="fig-wide" viewBox="0 0 960 440" role="img" aria-labelledby="arch-w-title arch-w-desc" xmlns="http://www.w3.org/2000/svg">
+  <title id="arch-w-title">netout pipeline</title>
+  <desc id="arch-w-desc">A simulator feeds a clean ledger, then an injector with a frozen schema that produces recon rows and bank lines, which a three-layer matcher reads before diagnosis; the output is scored against hidden truth from the injector, and held-out classes plug into the injector.</desc>
+  <defs>
+    <marker id="aw-m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path class="svg-mk" d="M0 0 L10 5 L0 10 z"/></marker>
+    <marker id="aw-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path class="svg-mk-a" d="M0 0 L10 5 L0 10 z"/></marker>
+  </defs>
+  <!-- connectors first -->
+  <path class="svg-ln" d="M148 168 H188" marker-end="url(#aw-m)"/>
+  <path class="svg-ln" d="M320 168 H360" marker-end="url(#aw-m)"/>
+  <path class="svg-ln svg-ln-d" d="M438 72 V136" marker-end="url(#aw-m)"/>
+  <path class="svg-ln" d="M516 156 H572" marker-end="url(#aw-m)"/>
+  <path class="svg-ln" d="M516 180 H536 a8 8 0 0 1 8 8 V244 a8 8 0 0 0 8 8 H572" marker-end="url(#aw-m)"/>
+  <path class="svg-ln" d="M704 156 H752" marker-end="url(#aw-m)"/>
+  <path class="svg-ln" d="M704 252 H752" marker-end="url(#aw-m)"/>
+  <path class="svg-ln" d="M848 308 V364" marker-end="url(#aw-m)"/>
+  <path class="svg-ln" d="M752 392 H544" marker-end="url(#aw-m)"/>
+  <path class="svg-ln svg-ln-d svg-ln-a" d="M438 200 V364" marker-end="url(#aw-a)"/>
+  <!-- nodes -->
+  <rect class="svg-pass" x="332" y="16" width="212" height="56" rx="6"/>
+  <text class="svg-t1" x="348" y="40">Held-out classes</text>
+  <text class="svg-t2" x="348" y="58">written by a separate agent</text>
+  <rect class="svg-box" x="16" y="136" width="132" height="64" rx="6"/>
+  <text class="svg-t1" x="28" y="164">Simulator</text>
+  <text class="svg-t2" x="28" y="182">synthetic data</text>
+  <rect class="svg-box" x="188" y="136" width="132" height="64" rx="6"/>
+  <text class="svg-t1" x="200" y="164">Clean ledger</text>
+  <text class="svg-t2" x="200" y="182">known truth</text>
+  <rect class="svg-focal" x="360" y="136" width="156" height="64" rx="6"/>
+  <text class="svg-t1" x="372" y="164">Injector</text>
+  <text class="svg-t2" x="372" y="182">frozen schema</text>
+  <rect class="svg-box" x="572" y="128" width="132" height="56" rx="6"/>
+  <text class="svg-t1" x="584" y="152">Recon rows</text>
+  <text class="svg-t2" x="584" y="170">gateway view</text>
+  <rect class="svg-box" x="572" y="224" width="132" height="56" rx="6"/>
+  <text class="svg-t1" x="584" y="248">Bank lines</text>
+  <text class="svg-t2" x="584" y="266">bank-side view</text>
+  <rect class="svg-group" x="752" y="112" width="192" height="196" rx="6"/>
+  <text class="svg-t1" x="768" y="134">Matcher</text>
+  <rect class="svg-chip" x="768" y="148" width="160" height="40" rx="4"/>
+  <text class="svg-t1" x="778" y="165">L1 keys</text>
+  <text class="svg-t2" x="778" y="179">UTR, settlement id</text>
+  <rect class="svg-chip" x="768" y="200" width="160" height="40" rx="4"/>
+  <text class="svg-t1" x="778" y="217">L2 single row</text>
+  <text class="svg-t2" x="778" y="231">one row, one line</text>
+  <rect class="svg-chip" x="768" y="252" width="160" height="40" rx="4"/>
+  <text class="svg-t1" x="778" y="269">L3 many-to-one</text>
+  <text class="svg-t2" x="778" y="283">subset search</text>
+  <rect class="svg-box" x="752" y="364" width="192" height="56" rx="6"/>
+  <text class="svg-t1" x="764" y="388">Diagnosis</text>
+  <text class="svg-t2" x="764" y="406">labels what is left</text>
+  <rect class="svg-focal" x="332" y="364" width="212" height="56" rx="6"/>
+  <text class="svg-t1" x="344" y="388">Scoring</text>
+  <text class="svg-t2" x="344" y="406">against hidden truth</text>
+  <!-- labels, beside their strokes -->
+  <text class="svg-lbl" x="450" y="108">plugs in</text>
+  <text class="svg-lbl" x="450" y="288">hidden truth</text>
+  <text class="svg-co" x="16" y="388">The matcher never reads the truth.</text>
+  <text class="svg-co" x="16" y="408">It only sees the two views.</text>
+</svg>
+
+<svg class="fig-narrow" viewBox="0 0 328 664" role="img" aria-labelledby="arch-n-title arch-n-desc" xmlns="http://www.w3.org/2000/svg">
+  <title id="arch-n-title">netout pipeline, stacked</title>
+  <desc id="arch-n-desc">A simulator feeds a clean ledger, then an injector with a frozen schema that produces recon rows and bank lines, which a three-layer matcher reads before diagnosis; the output is scored against hidden truth, and held-out classes plug into the injector.</desc>
+  <defs>
+    <marker id="an-m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path class="svg-mk" d="M0 0 L10 5 L0 10 z"/></marker>
+    <marker id="an-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path class="svg-mk-a" d="M0 0 L10 5 L0 10 z"/></marker>
+  </defs>
+  <path class="svg-ln" d="M104 56 V88" marker-end="url(#an-m)"/>
+  <path class="svg-ln" d="M104 136 V168" marker-end="url(#an-m)"/>
+  <path class="svg-ln svg-ln-d" d="M216 196 H192" marker-end="url(#an-m)"/>
+  <path class="svg-ln" d="M72 224 V264" marker-end="url(#an-m)"/>
+  <path class="svg-ln" d="M136 224 V236 a8 8 0 0 0 8 8 H238 a8 8 0 0 1 8 8 V264" marker-end="url(#an-m)"/>
+  <path class="svg-ln" d="M72 312 V336" marker-end="url(#an-m)"/>
+  <path class="svg-ln" d="M246 312 V336" marker-end="url(#an-m)"/>
+  <path class="svg-ln" d="M104 436 V468" marker-end="url(#an-m)"/>
+  <path class="svg-ln" d="M104 516 V548" marker-end="url(#an-m)"/>
+  <path class="svg-ln svg-ln-d svg-ln-a" d="M216 576 H192" marker-end="url(#an-a)"/>
+  <rect class="svg-box" x="16" y="8" width="176" height="48" rx="6"/>
+  <text class="svg-t1" x="28" y="28">Simulator</text>
+  <text class="svg-t2" x="28" y="45">synthetic data</text>
+  <rect class="svg-box" x="16" y="88" width="176" height="48" rx="6"/>
+  <text class="svg-t1" x="28" y="108">Clean ledger</text>
+  <text class="svg-t2" x="28" y="125">known truth</text>
+  <rect class="svg-focal" x="16" y="168" width="176" height="56" rx="6"/>
+  <text class="svg-t1" x="28" y="192">Injector</text>
+  <text class="svg-t2" x="28" y="210">frozen schema</text>
+  <rect class="svg-pass" x="216" y="168" width="96" height="56" rx="6"/>
+  <text class="svg-t1" x="228" y="192">Held-out</text>
+  <text class="svg-t1" x="228" y="208">classes</text>
+  <rect class="svg-box" x="16" y="264" width="112" height="48" rx="6"/>
+  <text class="svg-t1" x="26" y="284">Recon rows</text>
+  <text class="svg-t2" x="26" y="301">gateway view</text>
+  <rect class="svg-box" x="180" y="264" width="132" height="48" rx="6"/>
+  <text class="svg-t1" x="190" y="284">Bank lines</text>
+  <text class="svg-t2" x="190" y="301">bank-side view</text>
+  <rect class="svg-group" x="16" y="336" width="296" height="100" rx="6"/>
+  <text class="svg-t1" x="28" y="358">Matcher</text>
+  <rect class="svg-chip" x="24" y="372" width="88" height="48" rx="4"/>
+  <text class="svg-t1" x="32" y="392">L1 keys</text>
+  <text class="svg-t2" x="32" y="409">UTR, id</text>
+  <rect class="svg-chip" x="120" y="372" width="88" height="48" rx="4"/>
+  <text class="svg-t1" x="128" y="392">L2 single</text>
+  <text class="svg-t2" x="128" y="409">one row</text>
+  <rect class="svg-chip" x="216" y="372" width="88" height="48" rx="4"/>
+  <text class="svg-t1" x="224" y="392">L3 subset</text>
+  <text class="svg-t2" x="224" y="409">many-to-one</text>
+  <rect class="svg-box" x="16" y="468" width="176" height="48" rx="6"/>
+  <text class="svg-t1" x="28" y="488">Diagnosis</text>
+  <text class="svg-t2" x="28" y="505">labels what is left</text>
+  <rect class="svg-focal" x="16" y="548" width="176" height="56" rx="6"/>
+  <text class="svg-t1" x="28" y="572">Scoring</text>
+  <text class="svg-t2" x="28" y="590">against hidden truth</text>
+  <rect class="svg-pass" x="216" y="548" width="96" height="56" rx="6"/>
+  <text class="svg-t1" x="228" y="572">Hidden</text>
+  <text class="svg-t1" x="228" y="588">truth</text>
+  <text class="svg-co" x="16" y="632">Truth comes from the injector.</text>
+  <text class="svg-co" x="16" y="652">The matcher never reads it.</text>
+</svg>
+
+        </div>
+        <figcaption>Held-out classes plug into the injector without changing the frozen schema. Dashed lines are not part of the matching path. The matcher only sees the recon rows and the bank lines.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="sec" id="reproduce" aria-labelledby="h-repro">
+    <div class="wrap">
+      <h2 id="h-repro">How to reproduce</h2>
+      <div class="prose"><p>Run these from the repository root. Python only, no services.</p></div>
+<pre><code>pip install pytest
+python -m pytest -q tests
+python -m eval.run_all 20000 1
+python -m eval.make_summary</code></pre>
+      <p class="prose small muted">The last command rewrites demo/data.js, and this page renders whatever it contains.</p>
+    </div>
+  </section>
+</main>
+
+<footer class="site-foot">
+  <div class="wrap">
+    <p>Synthetic data, independent project, MIT. Not affiliated with or endorsed by Razorpay.</p>
+  </div>
+</footer>
+
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

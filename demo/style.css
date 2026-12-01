@@ -228,12 +228,12 @@ thead th {
 tbody th { font-weight: 600; }
 tbody tr + tr > * { border-top: 1px solid var(--rule); }
 tfoot td, tfoot th { border-top: 2px solid var(--ink); font-weight: 700; }
-th .sub, td .sub { display: block; font-weight: 400; font-size: 0.8125rem; color: var(--muted); }
+th .sub, td .sub { display: block; overflow-wrap: anywhere; font-weight: 400; font-size: 0.8125rem; color: var(--muted); }
 .fail { color: var(--accent); font-weight: 700; }
 .num { font-variant-numeric: tabular-nums; white-space: nowrap; }
 .rtbl { min-width: 0; }
-.rtbl th, .rtbl td { padding-right: var(--s2); }
-.rtbl td.m { font-weight: 700; }
+.rtbl th, .rtbl td, .wtbl th, .wtbl td, .ctbl th, .ctbl td { padding-right: var(--s2); }
+.rtbl td.m, .wtbl td.m { font-weight: 700; }
 
 .bar {
   display: inline-block;
@@ -248,8 +248,9 @@ th .sub, td .sub { display: block; font-weight: 400; font-size: 0.8125rem; color
 .bar > i { display: block; height: 100%; background: var(--muted); }
 .bar.low > i { background: var(--accent); }
 .bar-cell { display: flex; align-items: center; justify-content: flex-end; gap: var(--s2); }
-.bar-cell .bar { flex: 1 1 auto; margin: 0; }
-.bar-cell .v { flex: 0 0 3.5rem; text-align: right; }
+.bar-cell .bar { flex: 1 1 auto; margin: 0; min-width: 1.5rem; max-width: 4.5rem; }
+.bar-cell .v { flex: 0 0 3.25rem; text-align: right; }
+.ctbl th.l { min-width: 9.5rem; }
 
 /* aside / notes */
 .note {
@@ -312,11 +313,11 @@ pre {
 .fig { margin: var(--s6) 0; }
 .fig-scroll { overflow-x: auto; }
 .fig svg { display: block; height: auto; color: var(--ink); }
-.fig-wide { width: 100%; max-width: 60rem; }
-.fig-narrow { display: none; width: 100%; max-width: 22rem; }
+.fig .fig-wide { width: 100%; max-width: 60rem; }
+.fig .fig-narrow { display: none; width: 100%; max-width: 22rem; }
 @media (max-width: 47.99rem) {
-  .fig-wide { display: none; }
-  .fig-narrow { display: block; }
+  .fig .fig-wide { display: none; }
+  .fig .fig-narrow { display: block; }
 }
 figcaption { margin-top: var(--s3); color: var(--muted); font-size: 0.9375rem; max-width: var(--measure); }
 
@@ -348,8 +349,8 @@ figcaption { margin-top: var(--s3); color: var(--muted); font-size: 0.9375rem; m
 .site-foot p { max-width: var(--measure); }
 
 @media (max-width: 30rem) {
-  .rtbl { font-size: 0.8125rem; }
-  .rtbl th, .rtbl td { padding-right: var(--s1); }
+  .rtbl, .wtbl, .ctbl { font-size: 0.8125rem; }
+  .rtbl th, .rtbl td, .wtbl th, .wtbl td, .ctbl th, .ctbl td { padding-right: var(--s1); }
 }
 
 @media (prefers-reduced-motion: reduce) {
