@@ -4,9 +4,8 @@
   "llm_answered": 29,
   "llm_correct": 20,
   "llm_stats": {
-   "calls": 29,
-   "http_429": 77,
-   "unparseable": 8
+   "cached": 29,
+   "http_429": 99
   },
   "rules_correct": 39,
   "samples": [
@@ -31,7 +30,7 @@
  "n_payments": 60000,
  "rules": {
   "micro_precision": 0.9686,
-  "micro_recall": 0.9755,
+  "micro_recall": 0.9739,
   "per_label": {
    "date_shift": {
     "fn": 4,
@@ -49,9 +48,9 @@
     "tp": 156
    },
    "missing_row": {
-    "fn": 9,
+    "fn": 11,
     "fp": 26,
-    "tp": 64
+    "tp": 62
    },
    "missing_settlement_id": {
     "fn": 1,

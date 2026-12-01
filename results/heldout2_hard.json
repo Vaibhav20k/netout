@@ -152,7 +152,7 @@
   "lines": 449,
   "lines_exact": 0.7862
  },
- "matcher_seconds": 0.99,
+ "matcher_seconds": 0.65,
  "n_entities": 21465,
  "n_payments": 20000,
  "n_settlements": 401,

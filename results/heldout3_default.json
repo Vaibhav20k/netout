@@ -1,0 +1,159 @@
+{
+ "baseline": {
+  "by_class": {
+   "bank_tds_percent": {
+    "lines": 48,
+    "precision": 0.7897,
+    "recall": 0.7372
+   },
+   "clean": {
+    "lines": 179,
+    "precision": 0.9911,
+    "recall": 0.9607
+   },
+   "date_shift": {
+    "lines": 22,
+    "precision": 0.0028,
+    "recall": 0.0016
+   },
+   "duplicate_bank_line": {
+    "lines": 4,
+    "precision": 0.9922,
+    "recall": 0.9656
+   },
+   "duplicate_refund_row": {
+    "lines": 48,
+    "precision": 0.8248,
+    "recall": 0.773
+   },
+   "fee_gst_bundled": {
+    "lines": 13,
+    "precision": 0.8408,
+    "recall": 0.8073
+   },
+   "late_night_capture_shift": {
+    "lines": 48,
+    "precision": 0.8269,
+    "recall": 0.7871
+   },
+   "missing_row": {
+    "lines": 11,
+    "precision": 0.7657,
+    "recall": 0.7386
+   },
+   "missing_settlement_id": {
+    "lines": 19,
+    "precision": 0.8034,
+    "recall": 0.7824
+   },
+   "missing_utr": {
+    "lines": 21,
+    "precision": 0.9918,
+    "recall": 0.9578
+   },
+   "neft_cutoff_batching": {
+    "lines": 48,
+    "precision": 0.0029,
+    "recall": 0.0026
+   },
+   "paise_drift": {
+    "lines": 13,
+    "precision": 0.9932,
+    "recall": 0.8891
+   }
+  },
+  "duplicates_flagged": "4/4",
+  "entity_precision": 0.8299,
+  "entity_recall": 0.778,
+  "layers": {
+   "naive": 396
+  },
+  "lines": 396,
+  "lines_exact": 0.0707
+ },
+ "matcher": {
+  "by_class": {
+   "bank_tds_percent": {
+    "lines": 48,
+    "precision": 0.9916,
+    "recall": 0.1454
+   },
+   "clean": {
+    "lines": 179,
+    "precision": 1.0,
+    "recall": 1.0
+   },
+   "date_shift": {
+    "lines": 22,
+    "precision": 0.9982,
+    "recall": 0.9234
+   },
+   "duplicate_bank_line": {
+    "lines": 4,
+    "precision": 1.0,
+    "recall": 1.0
+   },
+   "duplicate_refund_row": {
+    "lines": 48,
+    "precision": 0.9854,
+    "recall": 0.7458
+   },
+   "fee_gst_bundled": {
+    "lines": 13,
+    "precision": 0.997,
+    "recall": 1.0
+   },
+   "late_night_capture_shift": {
+    "lines": 48,
+    "precision": 0.9991,
+    "recall": 0.9037
+   },
+   "missing_row": {
+    "lines": 11,
+    "precision": 0.9968,
+    "recall": 0.5245
+   },
+   "missing_settlement_id": {
+    "lines": 19,
+    "precision": 1.0,
+    "recall": 0.9958
+   },
+   "missing_utr": {
+    "lines": 21,
+    "precision": 1.0,
+    "recall": 0.4487
+   },
+   "neft_cutoff_batching": {
+    "lines": 48,
+    "precision": 1.0,
+    "recall": 0.74
+   },
+   "paise_drift": {
+    "lines": 13,
+    "precision": 0.9985,
+    "recall": 1.0
+   }
+  },
+  "duplicates_flagged": "4/4",
+  "entity_precision": 0.9984,
+  "entity_recall": 0.8654,
+  "layers": {
+   "L1-sum": 41,
+   "L1-utr": 282,
+   "L1-utr-part": 1,
+   "L3": 13,
+   "L3-merge": 1,
+   "L3-partial": 5,
+   "abstain-partial": 29,
+   "none": 24
+  },
+  "lines": 396,
+  "lines_exact": 0.7854
+ },
+ "matcher_seconds": 0.38,
+ "n_entities": 20705,
+ "n_payments": 20000,
+ "n_settlements": 396,
+ "profile": "default",
+ "seed": 3001
+}

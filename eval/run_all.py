@@ -52,6 +52,13 @@ def main():
     for prof in ("default", "hard"):
         _report(run(n, seed + 2000, extra=HELDOUT2_CLASSES, classes=HELDOUT2_PARAMS, profile=prof),
                 f"heldout2_{prof}.json", f"heldout2/{prof}")
+    try:
+        from inject.heldout.classes_heldout3 import HELDOUT3_CLASSES, HELDOUT3_PARAMS
+    except ImportError:
+        return
+    for prof in ("default", "hard"):
+        _report(run(n, seed + 3000, extra=HELDOUT3_CLASSES, classes=HELDOUT3_PARAMS, profile=prof),
+                f"heldout3_{prof}.json", f"heldout3/{prof}")
 
 
 def _report(own, fname, label):
