@@ -16,11 +16,11 @@ Recall and precision, 20,000 payments, default profile.
 
 | Test | Matcher | Baseline | Reading |
 |---|---|---|---|
-| Own set (classes I wrote) | 0.996 / 1.000 | 0.843 / 0.902 | Proves little. I wrote the matcher knowing these classes. |
+| Own set (classes I wrote) | 0.996 / 1.000 | 0.843 / 0.902 | Proves little. I wrote the matcher knowing these classes. Hard profile: 0.985 / 0.993. |
 | Held-out sets 1 and 2, first look | 0.654 / 0.883 and 0.798 / 0.964 | 0.612 / 0.688 and 0.924 / 0.867 | Both failed my bar of 80% recall at 99% precision. |
 | Held-out set 3, one run | 0.865 / 0.998 | 0.778 / 0.830 | The only clean test. Bar met. |
 
-I changed the matcher after set 1 and again after set 2, so those sets are no longer held out. Set 3 was run once, on the frozen matcher. It is one seed and four classes written by an AI agent, which is a weaker test than a human adversary. Over five more data draws with the same classes (`results/seeds.json`), recall averaged 0.874 (0.862 to 0.884) and precision 0.996 (0.989 to 0.999), so precision dipped under 99% on one draw. On the hard profile, set 3 gives 0.871 / 0.998 against a baseline of 0.741 / 0.812.
+I changed the matcher after set 1 and again after set 2, so those sets are no longer held out. Set 3 was run once, on the frozen matcher. A later QA audit found that the matcher broke ties between bank lines by line id, which encodes the hidden settlement order. I removed that (v2.1), and the set 3 result on seed 3001 did not change. It is one seed and four classes written by an AI agent, which is a weaker test than a human adversary. Over five more data draws with the same classes (`results/seeds.json`), recall averaged 0.875 (0.862 to 0.885) and precision 0.997 (0.992 to 0.999). On the hard profile, set 3 gives 0.871 / 0.998 against a baseline of 0.741 / 0.812. The freeze claim has limits, listed in `METHOD.md`: the matcher freeze and the first set 3 run are about two minutes apart in the git history, and that the set 3 author never read the matcher rests on my process and the agent's report.
 
 ## Where it fails
 
@@ -35,7 +35,7 @@ I changed the matcher after set 1 and again after set 2, so those sets are no lo
 
 ## Calibrated and assumed
 
-Taken from public sources: the 2% fee (Razorpay's pricing page), 18% GST on the fee, T+2 working-day settlement with Sundays and 2nd and 4th Saturdays rolling, and the field names in the settlement and recon views.
+Taken from public sources: the 2% fee (Razorpay's pricing page), 18% GST on the fee, T+2 working-day settlement with Sundays and 2nd and 4th Saturdays rolling, and the field names in the settlement and recon views. My notes on those pages are in `docs/razorpay-doc-notes.md`. I read the pages through a summarising tool, so field names need checking against the live pages.
 
 Assumed, and tagged ASSUMED in `sim/calibration.py`: payment-method mix, amount distribution, refund, dispute and hold rates, hold length, the holiday list and the price catalogue. Also assumed: how disputes and reversals appear as rows in real recon exports (not publicly documented) and how holds behave. The matcher knows the public T+N rule and does not know about holds.
 
@@ -46,7 +46,7 @@ I would first check the assumed row mechanics for disputes and holds against a r
 ## Run it in 10 minutes
 
 ```
-python -m pytest -q tests           # 7 tests, seconds
+python -m pytest -q tests           # 9 tests, seconds
 python -m eval.run_all 20000 1      # about a minute; prints recall and precision for every set
 python -m eval.seeds 20000          # variance over five data draws, a few minutes
 python -m eval.make_summary         # rebuild results/summary.json and demo/data.js

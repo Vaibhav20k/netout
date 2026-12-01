@@ -85,7 +85,7 @@
     { key: "own", label: "Own set", sub: "classes the matcher was built against" },
     { key: "heldout1_firstlook_v0", label: "Held-out 1, first look", sub: "matcher v0" },
     { key: "heldout2_firstlook_v1", label: "Held-out 2, first look", sub: "matcher v1" },
-    { key: "heldout3_clean_v2", label: "Held-out 3, clean run", sub: "matcher v2, frozen first" }
+    { key: "heldout3_clean_v2", label: "Held-out 3, clean run", sub: "matcher v2.1 (v2 frozen first, same headline)" }
   ];
 
   function resultsTable(profile) {

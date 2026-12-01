@@ -18,6 +18,7 @@ Say which held-out sets you have seen. If a change was made after seeing a failu
 
 * Report recall and precision for both profiles, and the baseline next to them.
 * Report failures. A class the matcher fails on is a result, not a bug in the report.
+* Set `NETOUT_RESULTS=<folder>` to keep a run from overwriting the committed results. `run_all`, `eval.seeds`, `eval.explain_eval` and `eval.make_summary` all honour it.
 * State the seed. `python -m eval.run_all 20000 1` uses seed 1 for the own set and seed + 1000, + 2000, + 3000 for the held-out sets.
 * A number from a matcher you tuned on the same set is not a generalisation number.
 
@@ -34,4 +35,6 @@ Say which held-out sets you have seen. If a change was made after seeing a failu
 python -m pytest -q tests
 ```
 
-Add a test when you change the simulator, the injector or the scorer. Tests check that generation is deterministic, that settlement nets add up, that the business-day rules hold, that a clean world is matched perfectly and that no truth column reaches the matcher.
+Add a test when you change the simulator, the injector or the scorer. The nine tests check that generation is deterministic, that settlement nets add up, that the business-day rules hold, that a clean world is matched perfectly and that no truth column reaches the matcher. Two of them (`tests/test_invariance.py`) check that relabelling bank line ids and shuffling the input leaves the matcher's output unchanged, and that no id in the views embeds a hidden settlement id.
+
+The matcher must not read anything a real reconciler would not have. Order lines by observable fields only (`_obs_key` in `match/matcher.py`) and keep generated ids opaque.
