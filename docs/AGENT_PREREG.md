@@ -37,3 +37,6 @@ Also report: per-class recall change on set 3, LLM calls, fraction `no_answer`, 
 
 ## What would change my mind later
 A human-written held-out set, a paid model instead of free models, or evidence the free models rate-limited too often for a fair test (then the result is "inconclusive", not "negative").
+
+## Addendum, 2026-12-02 (after development, before any test run)
+The free OpenRouter models returned HTTP 429 "free-models-per-day" on every request, so no real model answer was obtained. The LLM loop is tested only with mocks. The one-shot `--test` on held-out set 3 has NOT been run and `results/agent_test.json` does not exist. A guard makes `--test` exit without writing the file when the daily quota is exhausted. Status under the decision rule: inconclusive. Implementation choices not fixed by the text above (all in `explain/agent.py`): the percent-deduction guard cap is measured against the pre-deduction credit; uniqueness is judged among solutions with the fewest changed rows; the scripted policy accepts only on unanimity across its sweep; per-line row caps on the drop search. Development numbers for the scripted tools (no LLM) on sets 1 and 2 are in `results/agent_dev_*.json` and are contaminated.

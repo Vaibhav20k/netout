@@ -72,7 +72,7 @@ Sources: `results/summary.json`, `results/seeds.json`, `results/firstlook/` and 
 ## Quickstart
 
 ```
-python -m pytest -q tests          # 9 tests, a few seconds
+python -m pytest -q tests          # 23 tests, a few seconds
 python -m eval.run_all 20000 1     # all benchmark runs, about a minute; rewrites results/*.json
 python -m eval.run_heldout4        # set 4, one-shot: refuses to run again once results/heldout4_default.json exists
 python -m eval.seeds 20000         # variance of the frozen matcher over five data draws (results/seeds.json)

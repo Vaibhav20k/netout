@@ -51,7 +51,7 @@ I would first check the assumed row mechanics for disputes and holds against a r
 ## Run it in 10 minutes
 
 ```
-python -m pytest -q tests           # 9 tests, seconds
+python -m pytest -q tests           # 23 tests, seconds
 python -m eval.run_all 20000 1      # about a minute; prints recall and precision for sets 1 to 3
 python -m eval.seeds 20000          # variance over five data draws, a few minutes
 python -m eval.make_summary         # rebuild results/summary.json and demo/data.js

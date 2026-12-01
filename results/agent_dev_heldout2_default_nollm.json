@@ -1,0 +1,89 @@
+{
+ "bank_lines": 140,
+ "matcher": {
+  "by_class_recall": {
+   "clean": 1.0,
+   "date_shift": 1.0,
+   "duplicate_bank_line": 1.0,
+   "fee_gst_bundled": 0.2399,
+   "instant_settlement": 1.0,
+   "misfiled_next_settlement": 0.0424,
+   "misposted_utr": 0.6222,
+   "missing_row": 0.6713,
+   "missing_settlement_id": 1.0,
+   "missing_utr": 0.6493,
+   "paise_drift": 1.0,
+   "refund_rounded_view": 0.6446
+  },
+  "entity_precision": 0.9977,
+  "entity_recall": 0.8536
+ },
+ "n_payments": 6000,
+ "profile": "default",
+ "residual_layers": {
+  "L1-utr": 34,
+  "abstain-partial": 10,
+  "none": 7
+ },
+ "residual_lines": 51,
+ "scripted_all": {
+  "accepted": 28,
+  "accepted_exact": 25,
+  "accepted_not_exact": 3,
+  "by_class_recall_delta": {
+   "clean": 0.0,
+   "date_shift": -0.0077,
+   "duplicate_bank_line": 0.0,
+   "fee_gst_bundled": 0.2297,
+   "instant_settlement": 0.0,
+   "misfiled_next_settlement": 0.0849,
+   "misposted_utr": 0.1647,
+   "missing_row": 0.0,
+   "missing_settlement_id": 0.0,
+   "missing_utr": 0.0,
+   "paise_drift": 0.0,
+   "refund_rounded_view": -0.0076
+  },
+  "entity_precision": 0.9993,
+  "entity_recall": 0.8715,
+  "gave_up_lines": 23,
+  "lines_attempted": 51,
+  "no_answer_fraction": 0.0,
+  "no_answer_lines": 0,
+  "precision_delta_pts": 0.16,
+  "recall_delta_pts": 1.79,
+  "steps_mean": 1563.0
+ },
+ "scripted_seconds": 4.7,
+ "scripted_subset": {
+  "accepted": 28,
+  "accepted_exact": 25,
+  "accepted_not_exact": 3,
+  "by_class_recall_delta": {
+   "clean": 0.0,
+   "date_shift": -0.0077,
+   "duplicate_bank_line": 0.0,
+   "fee_gst_bundled": 0.2297,
+   "instant_settlement": 0.0,
+   "misfiled_next_settlement": 0.0849,
+   "misposted_utr": 0.1647,
+   "missing_row": 0.0,
+   "missing_settlement_id": 0.0,
+   "missing_utr": 0.0,
+   "paise_drift": 0.0,
+   "refund_rounded_view": -0.0076
+  },
+  "entity_precision": 0.9993,
+  "entity_recall": 0.8715,
+  "gave_up_lines": 23,
+  "lines_attempted": 51,
+  "no_answer_fraction": 0.0,
+  "no_answer_lines": 0,
+  "precision_delta_pts": 0.16,
+  "recall_delta_pts": 1.79,
+  "steps_mean": 1563.0
+ },
+ "seed": 2001,
+ "set": "heldout2",
+ "subset_lines": 51
+}

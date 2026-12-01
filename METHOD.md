@@ -114,7 +114,7 @@ The matcher cannot handle percentage withholding (TDS under s.194-O is a percent
 
 ## Residual investigator experiment
 
-`docs/AGENT_PREREG.md` pre-registers an experiment on an LLM-driven investigator that calls deterministic tools on the lines the matcher left unmatched. It was committed before any agent code existed. There are no results yet, so none are reported here.
+`docs/AGENT_PREREG.md` pre-registers an experiment on an LLM-driven investigator that calls deterministic tools on the lines the matcher left unmatched. It was committed before any agent code existed. Status: the tools, the grounding guard, a scripted policy and the LLM loop are built (`explain/agent.py`, `eval/agent_eval.py`, 14 tests with a mocked model), but no real model ever answered. The free OpenRouter models returned HTTP 429 with a daily request cap, so every LLM row in development is `no_answer` and the one-shot test on held-out 3 was not run. The only development evidence is for the scripted tools without the LLM, on sets 1 and 2 (contaminated): no recall change on set 1 and +1.8 points on set 2, with one previously correct line made wrong in each set. Whether the LLM adds anything is unknown. The outcome is "inconclusive", not "negative".
 
 ## Findings
 
